@@ -4,9 +4,11 @@ import ac.grim.grimac.api.config.ConfigManager;
 import ac.jester.anticheat.checks.Check;
 import ac.jester.anticheat.checks.CheckData;
 import ac.jester.anticheat.checks.type.PostPredictionCheck;
+import ac.jester.anticheat.hooks.ExemptionProvider;
 import ac.jester.anticheat.player.GrimPlayer;
 import ac.jester.anticheat.utils.anticheat.update.PredictionComplete;
 import ac.jester.anticheat.utils.data.packetentity.PacketEntity;
+import ac.jester.anticheat.utils.math.GrimMath;
 import com.github.retrooper.packetevents.protocol.player.GameMode;
 import com.github.retrooper.packetevents.protocol.potion.PotionTypes;
 import com.github.retrooper.packetevents.protocol.world.states.WrappedBlockState;
@@ -89,8 +91,13 @@ public final class Fly extends Check implements PostPredictionCheck {
     private boolean isExempt() {
         if (player.canFly || player.isFlying) return true;
         if (player.gamemode == GameMode.CREATIVE || player.gamemode == GameMode.SPECTATOR) return true;
+        if (ExemptionProvider.safe().canFly(player) || ExemptionProvider.safe().isSitting(player)) return true;
 
         if (player.onGround || player.lastOnGround) return true;
+
+        if (!player.compensatedWorld.isChunkLoaded(GrimMath.floor(player.x) >> 4, GrimMath.floor(player.z) >> 4)) {
+            return true;
+        }
 
         if (player.isGliding || player.inVehicle() || player.isSwimming) return true;
         if (player.riptideSpinAttackTicks > 0) return true;
@@ -104,6 +111,12 @@ public final class Fly extends Check implements PostPredictionCheck {
         if (player.inJoinOrLoadGrace()) return true;
 
         if (player.getSetbackTeleportUtil().blockOffsets) return true;
+
+        int px = GrimMath.floor(player.x);
+        int py = GrimMath.floor(player.y);
+        int pz = GrimMath.floor(player.z);
+        var geysers = player.compensatedGeysers.getTickersInOrder(player, px - 2, py - 16, pz - 2, px + 2, py + 1, pz + 2);
+        if (geysers != null && !geysers.isEmpty()) return true;
 
         return hasSupport();
     }
@@ -130,7 +143,9 @@ public final class Fly extends Check implements PostPredictionCheck {
             double dx = Math.abs(pos.getX() - x);
             double dz = Math.abs(pos.getZ() - z);
             double dy = player.y - pos.getY();
-            if (dx <= 1.6 && dz <= 1.6 && dy >= -0.6 && dy <= 3.0) return true;
+            double horiz = entity.isHappyGhast ? 2.6 : 1.6;
+            double maxDy = entity.isHappyGhast ? 4.8 : 3.0;
+            if (dx <= horiz && dz <= horiz && dy >= -0.6 && dy <= maxDy) return true;
         }
         return false;
     }

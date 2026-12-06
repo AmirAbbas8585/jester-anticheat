@@ -8,15 +8,21 @@ import ac.jester.anticheat.player.GrimPlayer;
 import com.github.retrooper.packetevents.PacketEvents;
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
+import com.github.retrooper.packetevents.protocol.item.ItemStack;
 import com.github.retrooper.packetevents.protocol.item.type.ItemTypes;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
 import com.github.retrooper.packetevents.protocol.player.DiggingAction;
+import com.github.retrooper.packetevents.protocol.player.GameMode;
+import com.github.retrooper.packetevents.protocol.player.InteractionHand;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientPlayerDigging;
+import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientUseItem;
 
 @CheckData(name = "FastBow", description = "Releasing bow before minimum charge time")
 public final class FastBow extends Check implements PacketCheck {
     private long bowDrawStartMs = 0L;
     private int minChargeMs = 45;
+    private int minConsecutive = 3;
+    private int consecutiveFast = 0;
 
     public FastBow(GrimPlayer player) {
         super(player);
@@ -25,6 +31,7 @@ public final class FastBow extends Check implements PacketCheck {
     @Override
     public void onReload(ConfigManager config) {
         minChargeMs = config.getIntElse("FastBow.min-charge-ms", 45);
+        minConsecutive = Math.max(1, config.getIntElse("FastBow.min-consecutive", 3));
     }
 
     @Override
@@ -32,7 +39,15 @@ public final class FastBow extends Check implements PacketCheck {
         if (!PacketEvents.getAPI().getServerManager().getVersion().isNewerThanOrEquals(ServerVersion.V_1_9)) return;
 
         if (event.getPacketType() == PacketType.Play.Client.USE_ITEM) {
-            if (isBowInHand()) {
+            if (player.gamemode == GameMode.CREATIVE || player.gamemode == GameMode.SPECTATOR) {
+                bowDrawStartMs = 0L;
+                return;
+            }
+            InteractionHand hand = new WrapperPlayClientUseItem(event).getHand();
+            ItemStack item = hand == InteractionHand.MAIN_HAND
+                    ? player.inventory.getHeldItem()
+                    : player.inventory.getOffHand();
+            if (item != null && item.is(ItemTypes.BOW)) {
                 bowDrawStartMs = System.currentTimeMillis();
             }
             return;
@@ -46,13 +61,20 @@ public final class FastBow extends Check implements PacketCheck {
             long chargeTime = System.currentTimeMillis() - bowDrawStartMs;
             bowDrawStartMs = 0L;
 
-            if (!isBowInHand()) return;
+            if (player.gamemode == GameMode.CREATIVE || player.gamemode == GameMode.SPECTATOR) return;
+            if (!isHoldingBow()) return;
             if (!player.isTickingReliablyFor(3)) return;
-            if (player.getTransactionPing() > 800) return;
+            if (player.getTransactionPing() > 500) return;
 
             if (chargeTime < minChargeMs) {
-                flagAndAlert(String.format("charge=%dms min=%dms ping=%dms",
-                        chargeTime, minChargeMs, player.getTransactionPing()));
+                consecutiveFast++;
+                if (consecutiveFast >= minConsecutive) {
+                    flagAndAlert(String.format("charge=%dms min=%dms consecutive=%d ping=%dms",
+                            chargeTime, minChargeMs, consecutiveFast, player.getTransactionPing()));
+                    consecutiveFast = 0;
+                }
+            } else {
+                consecutiveFast = 0;
             }
         }
 
@@ -61,8 +83,9 @@ public final class FastBow extends Check implements PacketCheck {
         }
     }
 
-    private boolean isBowInHand() {
-        var heldItem = player.inventory.getHeldItem();
-        return heldItem != null && heldItem.is(ItemTypes.BOW);
+    private boolean isHoldingBow() {
+        var main = player.inventory.getHeldItem();
+        var off = player.inventory.getOffHand();
+        return (main != null && main.is(ItemTypes.BOW)) || (off != null && off.is(ItemTypes.BOW));
     }
 }

@@ -9,7 +9,9 @@ import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.event.PacketSendEvent;
 import com.github.retrooper.packetevents.protocol.component.ComponentTypes;
 import com.github.retrooper.packetevents.protocol.item.ItemStack;
+import com.github.retrooper.packetevents.protocol.item.type.ItemTypes;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
+import com.github.retrooper.packetevents.protocol.player.GameMode;
 import com.github.retrooper.packetevents.protocol.player.InteractionHand;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientUseItem;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerUpdateHealth;
@@ -49,6 +51,7 @@ public final class AutoEat extends Check implements PacketCheck {
     public void onPacketReceive(PacketReceiveEvent event) {
         if (event.getPacketType() != PacketType.Play.Client.USE_ITEM) return;
         if (lastHungerDropTime == 0L) return;
+        if (player.gamemode == GameMode.CREATIVE || player.gamemode == GameMode.SPECTATOR) return;
 
         InteractionHand hand = new WrapperPlayClientUseItem(event).getHand();
         ItemStack used = hand == InteractionHand.MAIN_HAND
@@ -76,6 +79,7 @@ public final class AutoEat extends Check implements PacketCheck {
 
     private static boolean isFood(ItemStack item) {
         if (item == null || item.isEmpty()) return false;
-        return item.getComponentOr(ComponentTypes.FOOD, null) != null;
+        return item.getComponentOr(ComponentTypes.FOOD, null) != null
+                || item.getType().hasAttribute(ItemTypes.ItemAttribute.EDIBLE);
     }
 }
