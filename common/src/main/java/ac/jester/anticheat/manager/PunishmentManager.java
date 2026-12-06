@@ -179,6 +179,8 @@ public class PunishmentManager implements ConfigReloadable {
             );
             ac.jester.anticheat.database.DatabaseManager.logPunishment(
                     player.uuid, player.user.getName(), check.getCheckName(), resolved);
+            GrimAPI.INSTANCE.getDiscordManager().sendPunishment(
+                    player, check.getDisplayName(), currentVL, checkCfg.maxViolations, punishPing, verbose, resolved);
         }
     }
 
@@ -293,7 +295,7 @@ public class PunishmentManager implements ConfigReloadable {
         sentDebug = true;
 
         if (!testMode) {
-            GrimAPI.INSTANCE.getDiscordManager().sendAlert(player, verbose, check.getDisplayName(), currentVL);
+            GrimAPI.INSTANCE.getDiscordManager().sendAlert(player, verbose, check.getDisplayName(), currentVL, checkCfg.maxViolations);
         }
 
         if (ProxyAlertMessenger.canSendAlerts()) {

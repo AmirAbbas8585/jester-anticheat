@@ -73,7 +73,7 @@ public class WebhookMessage implements JsonSerializable {
         Embed[] newEmbeds = new Embed[embeds().length + embeds.length];
 
         System.arraycopy(embeds(), 0, newEmbeds, 0, embeds().length);
-        System.arraycopy(embeds, embeds().length, newEmbeds, embeds().length, embeds.length);
+        System.arraycopy(embeds, 0, newEmbeds, embeds().length, embeds.length);
 
         return embeds(newEmbeds);
     }

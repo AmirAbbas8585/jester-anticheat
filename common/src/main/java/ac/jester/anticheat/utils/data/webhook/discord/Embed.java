@@ -50,7 +50,7 @@ public class Embed implements JsonSerializable {
         if ((element = json.get("color")) != null) color(element.getAsInt());
         if ((element = json.get("footer")) != null) footer(new EmbedFooter(element));
         if ((element = json.get("image")) != null) imageURL(element.getAsJsonObject().get("url").getAsString());
-        if ((element = json.get("thumbnail")) != null) imageURL(element.getAsJsonObject().get("url").getAsString());
+        if ((element = json.get("thumbnail")) != null) thumbnailURL(element.getAsJsonObject().get("url").getAsString());
         if ((element = json.get("author")) != null) author(new EmbedAuthor(element));
         if ((element = json.get("fields")) != null) fields(deserializeArray(element.getAsJsonArray(), EmbedField[]::new, EmbedField::new));
     }
@@ -100,7 +100,7 @@ public class Embed implements JsonSerializable {
         EmbedField[] newFields = new EmbedField[fields().length + fields.length];
 
         System.arraycopy(fields(), 0, newFields, 0, fields().length);
-        System.arraycopy(fields, fields().length, newFields, fields().length, fields.length);
+        System.arraycopy(fields, 0, newFields, fields().length, fields.length);
 
         return fields(newFields);
     }
@@ -117,7 +117,7 @@ public class Embed implements JsonSerializable {
     @Override
     public @NotNull JsonObject toJson() {
         JsonObject json = new JsonObject();
-        json.addProperty("description", description());
+        if (!description().isEmpty()) json.addProperty("description", description());
         if (title() != null) json.addProperty("title", title());
         if (color() != null) json.addProperty("color", color() & 0xffffff);
         if (titleURL() != null) json.addProperty("url", titleURL());
