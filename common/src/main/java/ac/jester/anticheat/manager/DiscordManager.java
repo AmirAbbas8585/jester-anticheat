@@ -300,7 +300,6 @@ public class DiscordManager implements StartableInitable, ReloadableInitable {
             String safeBrand = sanitizeInline(player.getBrand());
             String safeVersion = sanitizeInline(player.getVersionName());
             String tpsStr = String.format(Locale.US, "%.1f", GrimAPI.INSTANCE.getPlatformServer().getTPS());
-            String locationStr = formatLocation(player);
             String gamemodeStr = formatGamemode(player);
 
             String summary = "`" + vlBar + "`  **" + violations + " / " + effectiveMaxVl + " VL**";
@@ -310,11 +309,11 @@ public class DiscordManager implements StartableInitable, ReloadableInitable {
                     .title(title);
 
             embed.addFields(
-                    new EmbedField("Player", "`" + safeName + "` (" + platformBadge + ")", true),
+                    new EmbedField("Player", "`" + safeName + "`\n" + platformBadge, true),
                     new EmbedField("Check", "`" + sanitizeInline(checkName) + "`", true),
-                    new EmbedField("Client", "`" + safeVersion + "` · `" + truncate(safeBrand, 48) + "`", true),
-                    new EmbedField("Connection", "Ping: `" + player.getTransactionPing() + "ms` · TPS: `" + tpsStr + "`", true),
-                    new EmbedField("Location", "`" + locationStr + "`", true),
+                    new EmbedField("Client", "`" + safeVersion + "`\n`" + truncate(safeBrand, 32) + "`", true),
+                    new EmbedField("Connection", "`" + player.getTransactionPing() + "ms` ping\n`" + tpsStr + "` TPS", true),
+                    new EmbedField("Location", formatLocationMultiline(player), true),
                     new EmbedField("Gamemode", "`" + gamemodeStr + "`", true)
             );
 
@@ -342,7 +341,6 @@ public class DiscordManager implements StartableInitable, ReloadableInitable {
         String safeBrand = sanitizeInline(player.getBrand());
         String safeVersion = sanitizeInline(player.getVersionName());
         String tpsStr = String.format(Locale.US, "%.1f", GrimAPI.INSTANCE.getPlatformServer().getTPS());
-        String locationStr = formatLocation(player);
         String gamemodeStr = formatGamemode(player);
         String cleanCommand = stripFormatting(executedCommand);
         String cleanVerbose = stripFormatting(verbose);
@@ -354,11 +352,11 @@ public class DiscordManager implements StartableInitable, ReloadableInitable {
                 .title(title);
 
         embed.addFields(
-                new EmbedField("Player", "`" + safeName + "` (" + platformBadge + ")", true),
+                new EmbedField("Player", "`" + safeName + "`\n" + platformBadge, true),
                 new EmbedField("Check", "`" + sanitizeInline(checkName) + "`", true),
-                new EmbedField("Client", "`" + safeVersion + "` · `" + truncate(safeBrand, 48) + "`", true),
-                new EmbedField("Connection", "Peak Ping: `" + peakPing + "ms` · TPS: `" + tpsStr + "`", true),
-                new EmbedField("Location", "`" + locationStr + "`", true),
+                new EmbedField("Client", "`" + safeVersion + "`\n`" + truncate(safeBrand, 32) + "`", true),
+                new EmbedField("Connection", "`" + peakPing + "ms` peak\n`" + tpsStr + "` TPS", true),
+                new EmbedField("Location", formatLocationMultiline(player), true),
                 new EmbedField("Gamemode", "`" + gamemodeStr + "`", true)
         );
 
@@ -537,13 +535,13 @@ public class DiscordManager implements StartableInitable, ReloadableInitable {
         return text.substring(0, Math.max(0, maxLen - 1)) + "…";
     }
 
-    private static String formatLocation(GrimPlayer player) {
+    private static String formatLocationMultiline(GrimPlayer player) {
         String world = player.worldName;
         if ((world == null || world.isBlank()) && player.platformPlayer != null && player.platformPlayer.getWorld() != null) {
             world = player.platformPlayer.getWorld().getName();
         }
         if (world == null || world.isBlank()) world = "world";
-        return String.format(Locale.US, "%s (%d, %d, %d)",
+        return String.format(Locale.US, "`%s`\n`%d, %d, %d`",
                 world, (int) Math.floor(player.x), (int) Math.floor(player.y), (int) Math.floor(player.z));
     }
 
