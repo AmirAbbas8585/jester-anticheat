@@ -28,6 +28,16 @@ public class PacketOrderP extends Check implements PacketCheck {
 
     @Override
     public void onPacketReceive(@NotNull PacketReceiveEvent event) {
+        if (isTickPacket(event.getPacketType())) {
+            for (int i = pendingKeepAlives.size() - 1; i >= 0; i--) {
+                if (pendingKeepAlives.get(i).late) {
+                    pendingKeepAlives.remove(i);
+                    flagAndAlert();
+                }
+            }
+            return;
+        }
+
         if (event.getPacketType() != PacketType.Play.Client.KEEP_ALIVE) return;
         long id = new WrapperPlayClientKeepAlive(event).getId();
 
@@ -55,9 +65,7 @@ public class PacketOrderP extends Check implements PacketCheck {
         pendingKeepAlives.add(data);
 
         player.addRealTimeTaskNext(() -> {
-            if (pendingKeepAlives.remove(data)) {
-                flagAndAlert();
-            }
+            data.late = true;
         });
 
         if (pendingKeepAlives.size() > TARGET_MAX_LIST_SIZE) {
@@ -70,6 +78,7 @@ public class PacketOrderP extends Check implements PacketCheck {
     @SuppressWarnings("ClassCanBeRecord")
     private static final class KeepAliveData {
         public final long id;
+        public boolean late;
 
         @Contract(pure = true)
         public KeepAliveData(long id) {
