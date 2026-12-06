@@ -98,7 +98,6 @@ bukkit {
         "AuraSkills",
         "CrazyEnchantments",
         "WorldGuard",
-        "LPX",
         "ItemsAdder",
         "Slimefun",
         "PremiumVanish",

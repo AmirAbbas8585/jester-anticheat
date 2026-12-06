@@ -10,12 +10,15 @@ import ac.jester.anticheat.player.GrimPlayer;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerQuitEvent;
 
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
-public final class BukkitExemptionProvider extends ExemptionProvider {
+public final class BukkitExemptionProvider extends ExemptionProvider implements Listener {
     private final GSitHook gsit;
     private final WorldGuardHook worldGuard;
     private final AuraSkillsHook auraSkills;
@@ -43,7 +46,11 @@ public final class BukkitExemptionProvider extends ExemptionProvider {
 
         String name = player.user != null ? player.user.getName() : null;
         if (name != null && gsit.isSittingByName(name)) {
-            lastSeated.put(player.uuid, System.currentTimeMillis());
+            long now = System.currentTimeMillis();
+            lastSeated.put(player.uuid, now);
+            if (lastSeated.size() > 64) {
+                lastSeated.entrySet().removeIf(e -> now - e.getValue() >= STAND_UP_GRACE_MS);
+            }
             return true;
         }
         Long last = lastSeated.get(player.uuid);
@@ -88,6 +95,15 @@ public final class BukkitExemptionProvider extends ExemptionProvider {
     public boolean hasRecentCustomBlockBreak(GrimPlayer player) {
         if (!integ("itemsadder-custom-blocks") || !itemsAdder.isAvailable() || player.uuid == null) return false;
         return itemsAdder.hasRecentCustomBreak(player.uuid);
+    }
+
+    @EventHandler
+    public void onQuit(PlayerQuitEvent event) {
+        lastSeated.remove(event.getPlayer().getUniqueId());
+    }
+
+    public void clearCache() {
+        lastSeated.clear();
     }
 
     @Override

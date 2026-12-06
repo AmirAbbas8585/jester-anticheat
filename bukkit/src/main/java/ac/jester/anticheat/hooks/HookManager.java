@@ -1,6 +1,7 @@
 package ac.jester.anticheat.hooks;
 
 import ac.jester.anticheat.hooks.impl.*;
+import ac.jester.anticheat.platform.bukkit.JesterAntiCheatPlugin;
 import ac.jester.anticheat.utils.anticheat.LogUtil;
 import org.bukkit.Bukkit;
 
@@ -15,8 +16,8 @@ public final class HookManager {
     private static AuraSkillsHook auraSkillsHook;
     private static WorldGuardHook worldGuardHook;
     private static ItemsAdderHook itemsAdderHook;
-    private static LPXHook lpxHook;
     private static CheckHacksHook checkHacksHook;
+    private static BukkitExemptionProvider exemptionProvider;
 
     public static void init() {
         register(gsitHook = new GSitHook());
@@ -24,10 +25,13 @@ public final class HookManager {
         register(auraSkillsHook = new AuraSkillsHook());
         register(worldGuardHook = new WorldGuardHook());
         register(itemsAdderHook = new ItemsAdderHook());
-        register(lpxHook = new LPXHook());
         register(checkHacksHook = new CheckHacksHook());
 
-        ExemptionProvider.register(new BukkitExemptionProvider(gsitHook, worldGuardHook, auraSkillsHook, itemsAdderHook, deluxeCombatHook));
+        exemptionProvider = new BukkitExemptionProvider(gsitHook, worldGuardHook, auraSkillsHook, itemsAdderHook, deluxeCombatHook);
+        ExemptionProvider.register(exemptionProvider);
+        if (JesterAntiCheatPlugin.LOADER != null) {
+            Bukkit.getPluginManager().registerEvents(exemptionProvider, JesterAntiCheatPlugin.LOADER);
+        }
 
         if (activeHooks.isEmpty()) {
             LogUtil.info("No compatibility hooks active (no supported plugins installed).");
@@ -66,6 +70,9 @@ public final class HookManager {
     public static void disable() {
         activeHooks.forEach(PluginHook::onDisable);
         activeHooks.clear();
+        if (exemptionProvider != null) {
+            exemptionProvider.clearCache();
+        }
     }
 
     public static GSitHook getGSit() { return gsitHook; }
@@ -73,6 +80,5 @@ public final class HookManager {
     public static AuraSkillsHook getAuraSkills() { return auraSkillsHook; }
     public static WorldGuardHook getWorldGuard() { return worldGuardHook; }
     public static ItemsAdderHook getItemsAdder() { return itemsAdderHook; }
-    public static LPXHook getLPX() { return lpxHook; }
     public static CheckHacksHook getCheckHacks() { return checkHacksHook; }
 }
