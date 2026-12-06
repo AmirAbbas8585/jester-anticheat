@@ -35,14 +35,15 @@ public final class ConfigMigrator {
                     "help"))
     );
 
-    private record DefaultChange(int version, String path, double oldDefault) {
+    private record DefaultChange(String fileName, int version, String path, Object oldDefault) {
     }
 
     private static final List<DefaultChange> DEFAULT_CHANGES = List.of(
-            new DefaultChange(3, "alert-defaults.minimum-tps", 19.5),
-            new DefaultChange(3, "checks.MovementA.minimum-tps", 19.5),
-            new DefaultChange(3, "checks.Fly.minimum-tps", 19.0),
-            new DefaultChange(3, "checks.Reach.dont-alert-until", 4)
+            new DefaultChange("config.yml", 3, "alert-defaults.minimum-tps", 19.5),
+            new DefaultChange("config.yml", 3, "checks.MovementA.minimum-tps", 19.5),
+            new DefaultChange("config.yml", 3, "checks.Fly.minimum-tps", 19.0),
+            new DefaultChange("config.yml", 3, "checks.Reach.dont-alert-until", 4),
+            new DefaultChange("discord.yml", 2, "embed-title", "**Jester Alert**")
     );
 
     private ConfigMigrator() {
@@ -125,6 +126,7 @@ public final class ConfigMigrator {
             values.remove(VERSION_KEY);
             int reset = 0;
             for (DefaultChange change : DEFAULT_CHANGES) {
+                if (!change.fileName().equals(userFile.getName())) continue;
                 if (change.version() <= userVersion) continue;
                 if (removeIfEquals(values, change.path(), change.oldDefault())) reset++;
             }
@@ -154,7 +156,7 @@ public final class ConfigMigrator {
     }
 
     @SuppressWarnings("unchecked")
-    private static boolean removeIfEquals(Map<String, Object> root, String path, double expected) {
+    private static boolean removeIfEquals(Map<String, Object> root, String path, Object expected) {
         String[] parts = path.split("\\.");
         Map<String, Object> node = root;
         for (int i = 0; i < parts.length - 1; i++) {
@@ -165,7 +167,14 @@ public final class ConfigMigrator {
             node = copy;
         }
         Object value = node.get(parts[parts.length - 1]);
-        if (!(value instanceof Number n) || Math.abs(n.doubleValue() - expected) > 1e-9) return false;
+        if (value == null) return false;
+        boolean matches;
+        if (expected instanceof Number expNum && value instanceof Number valNum) {
+            matches = Math.abs(valNum.doubleValue() - expNum.doubleValue()) <= 1e-9;
+        } else {
+            matches = expected.equals(value);
+        }
+        if (!matches) return false;
         node.remove(parts[parts.length - 1]);
         return true;
     }
@@ -218,31 +227,40 @@ public final class ConfigMigrator {
 
             Object userValue = lookup(userMap, path);
 
-            boolean hasInlineScalar = !inlineValue.isEmpty() && !inlineValue.startsWith("#");
+            boolean defaultIsInlineList = inlineValue.startsWith("[");
+            boolean hasInlineScalar = !inlineValue.isEmpty() && !inlineValue.startsWith("#") && !defaultIsInlineList;
             boolean defaultIsListBlock = inlineValue.isEmpty() && nextContentIsListItem(lines, i, indent);
 
-            if (defaultIsListBlock && userValue instanceof List && isScalarList((List<?>) userValue)) {
-                out.append(line).append('\n');
-                int j = i + 1;
-                while (j < lines.length) {
-                    String peek = lines[j].trim();
-                    if (peek.isEmpty() || peek.startsWith("#")) {
-                        if (!nextContentIsListItem(lines, j - 1, indent)) break;
-                        j++;
-                        continue;
+            if ((defaultIsListBlock || defaultIsInlineList) && userValue instanceof List && isScalarList((List<?>) userValue)) {
+                List<?> userList = (List<?>) userValue;
+                if (defaultIsListBlock) {
+                    int j = i + 1;
+                    while (j < lines.length) {
+                        String peek = lines[j].trim();
+                        if (peek.isEmpty() || peek.startsWith("#")) {
+                            if (!nextContentIsListItem(lines, j - 1, indent)) break;
+                            j++;
+                            continue;
+                        }
+                        if (LIST_ITEM.matcher(lines[j]).matches()
+                                && leadingSpaces(lines[j]) > indent - 1) {
+                            j++;
+                        } else {
+                            break;
+                        }
                     }
-                    if (LIST_ITEM.matcher(lines[j]).matches()
-                            && leadingSpaces(lines[j]) > indent - 1) {
-                        j++;
-                    } else {
-                        break;
+                    i = j - 1;
+                }
+
+                if (userList.isEmpty()) {
+                    out.append(m.group(1)).append(m.group(2)).append(": []\n");
+                } else {
+                    out.append(m.group(1)).append(m.group(2)).append(":\n");
+                    String itemIndent = " ".repeat(indent + 4);
+                    for (Object item : userList) {
+                        out.append(itemIndent).append("- ").append(scalarToYaml(item)).append('\n');
                     }
                 }
-                String itemIndent = " ".repeat(indent + 4);
-                for (Object item : (List<?>) userValue) {
-                    out.append(itemIndent).append("- ").append(scalarToYaml(item)).append('\n');
-                }
-                i = j - 1;
             } else if (hasInlineScalar && userValue != null
                     && !(userValue instanceof Map) && !(userValue instanceof List)) {
                 String comment = "";
@@ -316,9 +334,15 @@ public final class ConfigMigrator {
     private static String scalarToYaml(Object value) {
         if (value == null) return "''";
         if (value instanceof Boolean || value instanceof Number) return value.toString();
+        String str = value.toString();
         DumperOptions options = new DumperOptions();
-        options.setDefaultScalarStyle(DumperOptions.ScalarStyle.SINGLE_QUOTED);
-        String dumped = new Yaml(options).dump(value.toString()).trim();
-        return dumped;
+        options.setSplitLines(false);
+        options.setWidth(Integer.MAX_VALUE);
+        options.setAllowUnicode(true);
+        options.setDefaultScalarStyle(
+                (str.contains("\n") || str.contains("\r"))
+                        ? DumperOptions.ScalarStyle.DOUBLE_QUOTED
+                        : DumperOptions.ScalarStyle.SINGLE_QUOTED);
+        return new Yaml(options).dump(str).trim();
     }
 }
