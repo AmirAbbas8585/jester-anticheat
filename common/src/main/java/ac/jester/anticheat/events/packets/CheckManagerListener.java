@@ -73,6 +73,7 @@ public class CheckManagerListener extends PacketListenerAbstract {
             if (!didPlace) {
                 blockPlace.replaceClicked = false;
                 blockPlace.set(toPlace);
+                resyncUseItemBlock(player, blockPlace.getPlacedBlockPos(), sequence);
             }
 
             if (player.gamemode != GameMode.CREATIVE) {
@@ -107,9 +108,16 @@ public class CheckManagerListener extends PacketListenerAbstract {
                 player.z = posFromVehicle.getZ();
             }
 
+            final float beforeYaw = player.yaw;
+            final float beforePitch = player.pitch;
             if ((now - player.lastBlockPlaceUseItem < 15 || player.getClientVersion().isOlderThan(ClientVersion.V_1_9)) && hasLook) {
                 player.yaw = yaw;
                 player.pitch = pitch;
+            }
+
+            if (hasLook && (beforeYaw != yaw || beforePitch != pitch) && snapshot.wrapper() instanceof WrapperPlayClientUseItem use) {
+                boolean tookNew = player.yaw == yaw && player.pitch == pitch;
+                resyncUseItemRay(player, use, tookNew ? beforeYaw : yaw, tookNew ? beforePitch : pitch);
             }
 
             final float lookYaw = player.yaw;
@@ -311,6 +319,7 @@ public class CheckManagerListener extends PacketListenerAbstract {
             if (!placed) {
                 blockPlace.set(StateTypes.AIR);
             }
+            resyncUseItemBlock(player, data.position(), sequence);
 
             if (player.gamemode != GameMode.CREATIVE) {
                 player.inventory.markSlotAsResyncing(blockPlace);
@@ -339,6 +348,35 @@ public class CheckManagerListener extends PacketListenerAbstract {
         }
     }
 
+    private static void resyncUseItemBlock(GrimPlayer player, Vector3i pos, int sequence) {
+        if (player.getClientVersion().isNewerThan(ClientVersion.V_1_18_2)) return;
+        player.resyncPosition(pos, sequence);
+    }
+
+    private static void resyncUseItemRay(GrimPlayer player, WrapperPlayClientUseItem use, float yaw, float pitch) {
+        if (player.getClientVersion().isNewerThan(ClientVersion.V_1_18_2)) return;
+        ItemType item = (use.getHand() == InteractionHand.MAIN_HAND ? player.inventory.getHeldItem() : player.inventory.getOffHand()).getType();
+        boolean fills = Materials.transformBucketMaterial(item) != null;
+        if (!fills && item != ItemTypes.BUCKET && item != ItemTypes.LILY_PAD) return;
+
+        final float lookYaw = player.yaw;
+        final float lookPitch = player.pitch;
+        player.yaw = yaw;
+        player.pitch = pitch;
+        HitData data = fills
+                ? WorldRayTrace.getNearestBlockHitResult(player, StateTypes.AIR, false, true, true)
+                : WorldRayTrace.getNearestBlockHitResult(player, null, true, false, true);
+        player.yaw = lookYaw;
+        player.pitch = lookPitch;
+        if (data == null) return;
+
+        Vector3i pos = data.position();
+        BlockFace face = data.closestDirection();
+        resyncUseItemBlock(player, pos, use.getSequence());
+        if (fills) resyncUseItemBlock(player, pos.add(face.getModX(), face.getModY(), face.getModZ()), use.getSequence());
+        if (item == ItemTypes.LILY_PAD) resyncUseItemBlock(player, pos.add(0, 1, 0), use.getSequence());
+    }
+
     private static void placeLilypad(GrimPlayer player, InteractionHand hand, int sequence) {
         HitData data = WorldRayTrace.getNearestBlockHitResult(player, null, true, false, true);
 
@@ -355,6 +393,7 @@ public class CheckManagerListener extends PacketListenerAbstract {
                 pos = pos.add(0, 1, 0);
 
                 blockPlace.set(pos, StateTypes.LILY_PAD.createBlockState(CompensatedWorld.blockVersion));
+                resyncUseItemBlock(player, pos, sequence);
 
                 if (player.gamemode != GameMode.CREATIVE) {
                     player.inventory.markSlotAsResyncing(blockPlace);
