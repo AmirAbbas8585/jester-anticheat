@@ -17,10 +17,10 @@ disable-webhook-validation: false
 # e.g. "Survival", "SMP-1", "Practice"). Leave blank to hide.
 server-name: ""
 
-# Custom sender name and avatar shown in Discord. Leave avatar blank to use the
-# webhook's own icon from Discord channel settings.
+# Custom sender name and avatar shown in Discord. Replace the URL to use your
+# own icon, or leave it blank ("") to use the webhook's own Discord icon.
 webhook-username: "Jester AntiCheat"
-webhook-avatar-url: ""
+webhook-avatar-url: "https://cdn.discordapp.com/icons/1473310043238568089/8564e0a33089ba53a7b08ab7a06fd260.png?size=4096"
 
 # Embed layout:
 #   "fields"  - structured card with inline grid fields, VL bar and player head

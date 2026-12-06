@@ -49,6 +49,8 @@ public class DiscordManager implements StartableInitable, ReloadableInitable {
     private static final Pattern COLOR_CODES = Pattern.compile("(?i)(?:§x(?:§[0-9a-f]){6}|&#[0-9a-f]{6}|[§&][0-9a-fk-or])");
     private static final Pattern ROLE_ID_PATTERN = Pattern.compile("^\\d{15,22}$");
 
+    private static final String DEFAULT_AVATAR_URL = "https://cdn.discordapp.com/icons/1473310043238568089/8564e0a33089ba53a7b08ab7a06fd260.png?size=4096";
+
     private static final Duration timeout = Duration.ofSeconds(15);
     private static final HttpClient client = HttpClient.newBuilder().connectTimeout(timeout).build();
     private static final ConcurrentLinkedDeque<Pair<HttpRequest, CompletableFuture<Boolean>>> requests = new ConcurrentLinkedDeque<>();
@@ -172,7 +174,7 @@ public class DiscordManager implements StartableInitable, ReloadableInitable {
             serverName = config.getStringElse("server-name", "").trim();
             String rawUser = config.getStringElse("webhook-username", "Jester AntiCheat").trim();
             webhookUsername = rawUser.isEmpty() ? null : truncate(rawUser, 80);
-            webhookAvatarUrl = validatedConfigURL("webhook-avatar-url", null);
+            webhookAvatarUrl = validatedConfigURL("webhook-avatar-url", DEFAULT_AVATAR_URL);
 
             embedStyle = config.getStringElse("embed-style", "fields").trim().toLowerCase(Locale.ROOT);
             embedImageUrl = validatedConfigURL("embed-image-url", null);
