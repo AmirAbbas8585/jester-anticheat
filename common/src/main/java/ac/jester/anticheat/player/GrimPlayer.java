@@ -330,6 +330,9 @@ public class GrimPlayer implements GrimUser {
     public Set<VectorData> getPossibleVelocitiesMinusKnockback() {
         Set<VectorData> possibleMovements = new HashSet<>();
         possibleMovements.add(new VectorData(clientVelocity, VectorData.VectorType.Normal));
+        for (Vector3dm velocity : fireworks.possibleVelocities) {
+            possibleMovements.add(new VectorData(velocity, VectorData.VectorType.Firework));
+        }
 
         if (canSwimHop && !onGround) {
             Vector3dm vector = clientVelocity.clone().setY(0.30000001192092896 + (canFloatWhileRidden ? 0.03999999910593033 : 0.0));

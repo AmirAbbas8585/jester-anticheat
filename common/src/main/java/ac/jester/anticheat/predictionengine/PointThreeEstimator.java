@@ -244,15 +244,11 @@ public class PointThreeEstimator {
 
         double minimum = Double.MAX_VALUE;
 
-        if ((player.isGliding || player.wasGliding) && !player.packetStateData.didLastMovementIncludePosition) {
-            return true;
-        }
-
         if (player.inVehicle()) {
             return false;
         }
 
-        if (isNearClimbable() || isPushing || player.uncertaintyHandler.wasAffectedByStuckSpeed() || player.fireworks.getMaxFireworksAppliedPossible() > 0) {
+        if (isNearClimbable() || isPushing || player.uncertaintyHandler.wasAffectedByStuckSpeed()) {
             return true;
         }
 

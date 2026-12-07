@@ -4,22 +4,46 @@ import ac.jester.anticheat.checks.Check;
 import ac.jester.anticheat.checks.type.PostPredictionCheck;
 import ac.jester.anticheat.player.GrimPlayer;
 import ac.jester.anticheat.utils.anticheat.update.PredictionComplete;
+import ac.jester.anticheat.utils.math.Vector3dm;
+import ac.jester.anticheat.utils.nmsutil.ReachUtils;
 
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 public class CompensatedFireworks extends Check implements PostPredictionCheck {
     private final Set<Integer> activeFireworks = new HashSet<>();
-    private final Set<Integer> fireworksToRemoveNextTick = new HashSet<>();
+    public final List<Vector3dm> possibleVelocities = new ArrayList<>();
+    public float lastTickYaw;
 
     public CompensatedFireworks(GrimPlayer player) {
         super(player);
     }
 
+    public static Vector3dm boost(Vector3dm velocity, Vector3dm look) {
+        return velocity.add(
+                look.getX() * 0.1 + (look.getX() * 1.5 - velocity.getX()) * 0.5,
+                look.getY() * 0.1 + (look.getY() * 1.5 - velocity.getY()) * 0.5,
+                look.getZ() * 0.1 + (look.getZ() * 1.5 - velocity.getZ()) * 0.5);
+    }
+
     @Override
     public void onPredictionComplete(final PredictionComplete predictionComplete) {
-        activeFireworks.removeAll(fireworksToRemoveNextTick);
-        fireworksToRemoveNextTick.clear();
+        possibleVelocities.clear();
+        lastTickYaw = player.yaw;
+        if (!player.isGliding || activeFireworks.isEmpty()) return;
+
+        Vector3dm unboosted = player.clientVelocity;
+        possibleVelocities.add(unboosted);
+        for (int shitmath = 0; shitmath <= 1; shitmath++, player.trigHandler.toggleShitMath()) {
+            Vector3dm look = ReachUtils.getLook(player, player.yaw, player.pitch);
+            Vector3dm velocity = unboosted.clone();
+            for (int i = 0; i < activeFireworks.size(); i++) {
+                possibleVelocities.add(boost(velocity, look).clone());
+            }
+            if (shitmath == 0) player.clientVelocity = velocity;
+        }
     }
 
     public boolean hasFirework(int entityId) {
@@ -31,9 +55,7 @@ public class CompensatedFireworks extends Check implements PostPredictionCheck {
     }
 
     public void removeFirework(int entityID) {
-        if (activeFireworks.contains(entityID)) {
-            fireworksToRemoveNextTick.add(entityID);
-        }
+        activeFireworks.remove(entityID);
     }
 
     public int getMaxFireworksAppliedPossible() {

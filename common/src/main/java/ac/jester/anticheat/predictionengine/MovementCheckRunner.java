@@ -106,6 +106,7 @@ public class MovementCheckRunner extends Check implements PositionCheck {
         }
 
         player.uncertaintyHandler.lastTeleportTicks.reset();
+        player.fireworks.possibleVelocities.clear();
 
         player.checkManager.getExplosionHandler().forceExempt();
         player.checkManager.getKnockbackHandler().forceExempt();
