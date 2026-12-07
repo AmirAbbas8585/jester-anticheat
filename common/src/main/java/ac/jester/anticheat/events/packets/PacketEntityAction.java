@@ -46,6 +46,10 @@ public class PacketEntityAction extends PacketListenerAbstract {
                     break;
                 case START_FLYING_WITH_ELYTRA:
                     if (PacketEvents.getAPI().getServerManager().getVersion().isOlderThan(ServerVersion.V_1_9)) return;
+                    if (ac.jester.anticheat.manager.BedrockPolicy.isEnabled() && player.isBedrock()) {
+                        player.isGliding = true;
+                        break;
+                    }
 
                     if (player.onGround || player.lastOnGround) {
                         player.getSetbackTeleportUtil().executeNonSimulatingForceResync();

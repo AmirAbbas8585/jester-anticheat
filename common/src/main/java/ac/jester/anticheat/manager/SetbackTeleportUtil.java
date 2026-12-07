@@ -82,21 +82,21 @@ public class SetbackTeleportUtil extends Check implements PostPredictionCheck {
     }
 
     public void executeForceResync() {
-        if (player.gamemode == GameMode.SPECTATOR || player.disableGrim)
+        if (player.gamemode == GameMode.SPECTATOR || player.disableGrim || isBedrockExempt())
             return;
         if (lastKnownGoodPosition == null) return;
         blockMovementsUntilResync(true, true);
     }
 
     public void executeNonSimulatingForceResync() {
-        if (player.gamemode == GameMode.SPECTATOR || player.disableGrim)
+        if (player.gamemode == GameMode.SPECTATOR || player.disableGrim || isBedrockExempt())
             return;
         if (lastKnownGoodPosition == null) return;
         blockMovementsUntilResync(false, true);
     }
 
     public void executeNonSimulatingSetback() {
-        if (player.gamemode == GameMode.SPECTATOR || player.disableGrim)
+        if (player.gamemode == GameMode.SPECTATOR || player.disableGrim || isBedrockExempt())
             return;
         if (lastKnownGoodPosition == null) return;
         blockMovementsUntilResync(false, false);
@@ -108,10 +108,14 @@ public class SetbackTeleportUtil extends Check implements PostPredictionCheck {
         return true;
     }
 
+    private boolean isBedrockExempt() {
+        return ac.jester.anticheat.manager.BedrockPolicy.isEnabled() && player.isBedrock();
+    }
+
     private boolean isExempt() {
         if (lastKnownGoodPosition == null) return true;
         if (player.disableGrim) return true;
-        if (ac.jester.anticheat.manager.BedrockPolicy.isEnabled() && player.isBedrock()) return true;
+        if (isBedrockExempt()) return true;
         return player.platformPlayer != null && player.noSetbackPermission;
     }
 
@@ -136,6 +140,7 @@ public class SetbackTeleportUtil extends Check implements PostPredictionCheck {
 
     private void blockMovementsUntilResync(boolean simulateNextTickPosition, boolean isResync) {
         if (requiredSetBack == null) return;
+        if (isBedrockExempt()) return;
         if (player.platformPlayer != null && player.noSetbackPermission)
             return;
         requiredSetBack.setPlugin(false);
@@ -280,25 +285,13 @@ public class SetbackTeleportUtil extends Check implements PostPredictionCheck {
             double trueTeleportZ = (teleportPos.isRelativeZ() ? player.z : 0) + teleportPos.getLocation().getZ();
 
             Vector3d clamped = VectorUtils.clampVector(new Vector3d(trueTeleportX, trueTeleportY, trueTeleportZ));
-            double threshold = teleportPos.isRelativePos() ? player.getMovementThreshold() : 0;
+            boolean bedrockExempt = isBedrockExempt();
+            double threshold = teleportPos.isRelativePos() ? player.getMovementThreshold() : (bedrockExempt ? 1e-3 : 0);
             double yRoundingTolerance = player.getClientVersion().isOlderThan(ClientVersion.V_1_8) ? 1e-7 : 0;
             boolean closeEnoughY = Math.abs(clamped.getY() - y) <= yRoundingTolerance + threshold;
 
-            boolean rotationMatches;
-            if (ac.jester.anticheat.manager.BedrockPolicy.isEnabled() && player.isBedrock()) {
-                rotationMatches = true;
-                if (!teleportPos.isRelativeYaw()) {
-                    float expectedYaw = teleportPos.getYaw() % 360f;
-                    float clientYaw = yaw % 360f;
-                    rotationMatches = Math.abs(expectedYaw - clientYaw) < 1f
-                            || Math.abs(Math.abs(expectedYaw - clientYaw) - 360f) < 1f;
-                }
-                if (rotationMatches && !teleportPos.isRelativePitch()) {
-                    rotationMatches = Math.abs(teleportPos.getPitch() - pitch) < 1f;
-                }
-            } else {
-                rotationMatches = teleportPos.isValidRotation(player.getClientVersion(), yaw, pitch);
-            }
+            boolean rotationMatches = bedrockExempt
+                    || teleportPos.isValidRotation(player.getClientVersion(), yaw, pitch);
 
             if ((teleportId == null || teleportId.equals(teleportPos.getTeleportId())) && player.lastTransactionReceived.get() == teleportPos.getTransaction() && Math.abs(clamped.getX() - x) <= threshold && closeEnoughY && Math.abs(clamped.getZ() - z) <= threshold && rotationMatches) {
                 pendingTeleports.poll();
@@ -314,10 +307,18 @@ public class SetbackTeleportUtil extends Check implements PostPredictionCheck {
                 teleportData.setTeleport(true);
                 break;
             } else if (player.lastTransactionReceived.get() > teleportPos.getTransaction()) {
+                pendingTeleports.poll();
+                if (bedrockExempt) {
+                    hasAcceptedSpawnTeleport = true;
+                    blockOffsets = false;
+                    if (requiredSetBack != null) {
+                        requiredSetBack.setComplete(true);
+                    }
+                    continue;
+                }
                 if (!player.inJoinOrLoadGrace()) {
                     player.checkManager.getCheck(BadPacketsN.class).flagAndAlert();
                 }
-                pendingTeleports.poll();
                 requiredSetBack.setPlugin(false);
                 if (pendingTeleports.isEmpty()) {
                     sendSetback(requiredSetBack);
@@ -358,6 +359,7 @@ public class SetbackTeleportUtil extends Check implements PostPredictionCheck {
     }
 
     public boolean shouldBlockMovement() {
+        if (isBedrockExempt()) return false;
         return insideUnloadedChunk() || blockOffsets || (requiredSetBack != null && !requiredSetBack.isComplete());
     }
 

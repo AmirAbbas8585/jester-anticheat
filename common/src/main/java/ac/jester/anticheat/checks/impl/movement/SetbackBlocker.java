@@ -16,6 +16,8 @@ public class SetbackBlocker extends Check implements PacketCheck {
     public void onPacketReceive(final PacketReceiveEvent event) {
         if (player.disableGrim)
             return;
+        if (ac.jester.anticheat.manager.BedrockPolicy.isEnabled() && player.isBedrock())
+            return;
 
         if (event.getPacketType() == PacketType.Play.Client.INTERACT_ENTITY
                 || event.getPacketType() == PacketType.Play.Client.ATTACK) {
