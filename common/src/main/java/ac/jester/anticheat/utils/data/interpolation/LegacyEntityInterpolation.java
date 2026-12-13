@@ -4,6 +4,8 @@ import com.github.retrooper.packetevents.protocol.vector.positionpath.PositionPa
 import ac.jester.anticheat.player.GrimPlayer;
 import ac.jester.anticheat.utils.collisions.datatypes.SimpleCollisionBox;
 import ac.jester.anticheat.utils.data.ReachInterpolationData;
+import ac.jester.anticheat.utils.data.interpolation.stepped.SteppedInterpolationUtils;
+import com.github.retrooper.packetevents.util.Vector3d;
 import ac.jester.anticheat.utils.data.packetentity.PacketEntity;
 import com.github.retrooper.packetevents.protocol.player.ClientVersion;
 import org.jetbrains.annotations.Nullable;
@@ -50,6 +52,16 @@ public final class LegacyEntityInterpolation implements EntityInterpolation {
             );
         } else {
             this.newPacketLocation = new ReachInterpolationData(player, oldPacketLocation.getPossibleLocationCombined(), entity.trackedServerPosition, entity);
+        }
+
+        if (hasPos && !relative && player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_21_2)) {
+            SimpleCollisionBox origin = positionSync ? oldPacketLocation.getPossibleLocationCombined() : oldPacketLocation.getTargetLocation();
+            Vector3d target = entity.trackedServerPosition.getPos();
+            if (SteppedInterpolationUtils.minDistanceSquared(origin, target) > 4096) {
+                this.newPacketLocation = new ReachInterpolationData(player, SteppedInterpolationUtils.pointBounds(target), entity);
+            } else if (SteppedInterpolationUtils.maxDistanceSquared(origin, target) > 4096) {
+                newPacketLocation.startingLocation = ReachInterpolationData.combineCollisionBox(newPacketLocation.startingLocation, SteppedInterpolationUtils.pointBounds(target));
+            }
         }
 
         if (hasPos && !relative && player.getClientVersion().isOlderThanOrEquals(ClientVersion.V_1_16_1)) {

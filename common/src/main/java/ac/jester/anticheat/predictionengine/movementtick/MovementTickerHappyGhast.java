@@ -1,10 +1,12 @@
 package ac.jester.anticheat.predictionengine.movementtick;
 
 import ac.jester.anticheat.player.GrimPlayer;
+import ac.jester.anticheat.predictionengine.FluidProperties;
 import ac.jester.anticheat.predictionengine.predictions.rideable.PredictionEngineHappyGhast;
 import ac.jester.anticheat.utils.data.packetentity.PacketEntityHappyGhast;
 import ac.jester.anticheat.utils.math.Vector3dm;
 import com.github.retrooper.packetevents.protocol.attribute.Attributes;
+import com.github.retrooper.packetevents.protocol.player.ClientVersion;
 
 public class MovementTickerHappyGhast extends MovementTickerLivingVehicle {
     public MovementTickerHappyGhast(GrimPlayer player) {
@@ -50,13 +52,23 @@ public class MovementTickerHappyGhast extends MovementTickerLivingVehicle {
     public void doLavaMove() {
         PacketEntityHappyGhast happyGhastPacket = (PacketEntityHappyGhast) player.compensatedEntities.self.getRiding();
         float flyingSpeed = (float) happyGhastPacket.getAttributeValue(Attributes.FLYING_SPEED) * 5.0F / 3.0F;
-        new PredictionEngineHappyGhast(this.movementInput, 0.5).guessBestMovement(flyingSpeed, player);
+        double drag = FluidProperties.LAVA.drag();
+        if (player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_26_4)) {
+            drag = player.fluidInteraction.getDrag().orElse(FluidProperties.LAVA.drag());
+        }
+
+        new PredictionEngineHappyGhast(this.movementInput, drag).guessBestMovement(flyingSpeed, player);
     }
 
     @Override
     public void doWaterMove(float swimSpeed, boolean isFalling, float swimFriction) {
         PacketEntityHappyGhast happyGhastPacket = (PacketEntityHappyGhast) player.compensatedEntities.self.getRiding();
         float flyingSpeed = (float) happyGhastPacket.getAttributeValue(Attributes.FLYING_SPEED) * 5.0F / 3.0F;
-        new PredictionEngineHappyGhast(this.movementInput, 0.8F).guessBestMovement(flyingSpeed, player);
+        double drag = FluidProperties.WATER.drag();
+        if (player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_26_4)) {
+            drag = player.fluidInteraction.getDrag().orElse(FluidProperties.WATER.drag());
+        }
+
+        new PredictionEngineHappyGhast(this.movementInput, drag).guessBestMovement(flyingSpeed, player);
     }
 }

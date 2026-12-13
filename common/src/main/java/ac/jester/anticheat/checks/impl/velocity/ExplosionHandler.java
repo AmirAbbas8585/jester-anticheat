@@ -13,6 +13,7 @@ import com.github.retrooper.packetevents.PacketEvents;
 import com.github.retrooper.packetevents.event.PacketSendEvent;
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
+import com.github.retrooper.packetevents.protocol.player.ClientVersion;
 import com.github.retrooper.packetevents.protocol.world.states.WrappedBlockState;
 import com.github.retrooper.packetevents.protocol.world.states.defaulttags.BlockTags;
 import com.github.retrooper.packetevents.protocol.world.states.type.StateType;
@@ -20,6 +21,7 @@ import com.github.retrooper.packetevents.protocol.world.states.type.StateTypes;
 import com.github.retrooper.packetevents.protocol.world.states.type.StateValue;
 import com.github.retrooper.packetevents.util.Vector3d;
 import com.github.retrooper.packetevents.util.Vector3i;
+import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerAddEntityMotion;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerExplosion;
 import lombok.Getter;
 import org.jetbrains.annotations.Nullable;
@@ -55,10 +57,25 @@ public class ExplosionHandler extends Check implements PostPredictionCheck {
 
             Vector3d velocity = explosion.getKnockback();
             if (velocity != null && (velocity.x != 0 || velocity.y != 0 || velocity.z != 0)) {
+                velocity = VectorPrecisionConverter.convertExplosion(player.getClientVersion(), velocity);
                 if (!hasBlocks || explosion.getRecords().isEmpty()) player.sendTransaction();
                 addPlayerExplosion(player.lastTransactionSent.get(), velocity);
                 event.getTasksAfterSend().add(player::sendTransaction);
             }
+        } else if (event.getPacketType() == PacketType.Play.Server.ADD_ENTITY_MOTION) {
+            WrapperPlayServerAddEntityMotion motion = new WrapperPlayServerAddEntityMotion(event);
+            int entityId = motion.getEntityId();
+
+            Integer vehicleId = player.compensatedEntities.serverPlayerVehicle;
+            if (vehicleId != null ? entityId != vehicleId : entityId != player.entityID) return;
+            if (entityId != player.entityID && player.getClientVersion().isOlderThan(ClientVersion.V_26_4)) return;
+
+            Vector3d impulse = motion.getImpulse();
+            if (impulse.x == 0 && impulse.y == 0 && impulse.z == 0) return;
+
+            player.sendTransaction();
+            addPlayerExplosion(player.lastTransactionSent.get(), impulse);
+            event.getTasksAfterSend().add(player::sendTransaction);
         }
     }
 

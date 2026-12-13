@@ -554,7 +554,12 @@ public final class Collisions {
             }
         }
 
+        player.touchedWaterWhileMoving = false;
         Collisions.resolveBlockEffects(player, player.finalMovementsThisTick);
+
+        if (clientVersion.isNewerThanOrEquals(ClientVersion.V_26_4)) {
+            player.fallDistance *= player.touchedWaterWhileMoving ? 0.0F : player.fluidInteraction.getFallDistanceMultiplier();
+        }
 
         if (player.stuckSpeedMultiplier.getX() < 0.9) {
             player.fallDistance = 0;

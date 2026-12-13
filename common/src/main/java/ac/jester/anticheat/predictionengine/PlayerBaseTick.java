@@ -4,6 +4,8 @@ import ac.jester.anticheat.player.GrimPlayer;
 import ac.jester.anticheat.utils.collisions.datatypes.SimpleCollisionBox;
 import ac.jester.anticheat.utils.data.attribute.ValuedAttribute;
 import ac.jester.anticheat.utils.data.packetentity.PacketEntity;
+import ac.jester.anticheat.utils.data.tags.SyncedTag;
+import ac.jester.anticheat.utils.data.tags.SyncedTags;
 import ac.jester.anticheat.utils.enums.FluidTag;
 import ac.jester.anticheat.utils.enums.Pose;
 import ac.jester.anticheat.utils.latency.CompensatedEntities;
@@ -20,6 +22,7 @@ import com.github.retrooper.packetevents.protocol.attribute.Attributes;
 import com.github.retrooper.packetevents.protocol.player.ClientVersion;
 import com.github.retrooper.packetevents.protocol.world.BlockFace;
 import com.github.retrooper.packetevents.protocol.world.attributes.EnvironmentAttributes;
+import com.github.retrooper.packetevents.protocol.world.generation.fluids.Fluid;
 import com.github.retrooper.packetevents.protocol.world.states.type.StateType;
 import com.github.retrooper.packetevents.util.Vector3d;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerUpdateAttributes;
@@ -61,7 +64,7 @@ public final class PlayerBaseTick {
         }
         updateSwimming(player);
 
-        if (player.wasTouchingLava)
+        if (player.wasTouchingLava && player.getClientVersion().isOlderThan(ClientVersion.V_26_4))
             player.fallDistance *= 0.5;
 
         if (player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_13) && player.wasTouchingWater && player.isSneaking && !player.isFlying && !player.inVehicle()) {
@@ -103,7 +106,10 @@ public final class PlayerBaseTick {
         player.wasEyeInWater = player.fluidOnEyes == FluidTag.WATER;
         player.fluidOnEyes = null;
 
-        double d0 = player.lastY + player.getEyeHeight() - 0.1111111119389534D;
+        double d0 = player.lastY + player.getEyeHeight();
+        if (player.getClientVersion().isOlderThan(ClientVersion.V_1_20_5)) {
+            d0 -= 0.1111111119389534D;
+        }
 
         final PacketEntity riding = player.compensatedEntities.self.getRiding();
         if (riding != null && riding.isBoat && !player.vehicleData.boatUnderwater && player.boundingBox.maxY >= d0 && player.boundingBox.minY <= d0) {
@@ -520,19 +526,15 @@ public final class PlayerBaseTick {
         player.wasWasTouchingWater = player.wasTouchingWater;
         player.wasTouchingWater = inWater;
         player.wasTouchingLava = inLava;
+        if (inWater && player.getClientVersion().isOlderThan(ClientVersion.V_26_4)) {
+            player.fallDistance = 0;
+        }
+
         if (player.isPushedByFluid()) {
-            if (inWater) {
-                player.fluidInteraction.applyCurrentTo(FluidTag.WATER, player, 0.014);
-            }
-
-            if (inLava) {
-                final boolean fastLava = SERVER_SUPPORT_ENVIRONMENT_ATTRIBUTES
-                        ? player.dimensionType.getAttributes().getOrDefault(EnvironmentAttributes.GAMEPLAY_FAST_LAVA)
-                        : player.dimensionType.isUltraWarm();
-
-                final double scale = fastLava ? 0.007 : 0.0023333333333333335;
-                player.fluidInteraction.applyCurrentTo(FluidTag.LAVA, player, scale);
-            }
+            final boolean fastLava = SERVER_SUPPORT_ENVIRONMENT_ATTRIBUTES
+                    ? player.dimensionType.getAttributes().getOrDefault(EnvironmentAttributes.GAMEPLAY_FAST_LAVA)
+                    : player.dimensionType.isUltraWarm();
+            player.fluidInteraction.applyCurrents(player, fastLava);
         }
 
         return inWater || inLava;

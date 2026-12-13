@@ -257,6 +257,8 @@ public class BlockPlace {
             return face != BlockFace.UP;
         } else if (blockMaterial == StateTypes.SOUL_SAND) {
             return true;
+        } else if (blockMaterial == StateTypes.HONEY_BLOCK && player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_26_4)) {
+            return true;
         } else if (blockMaterial == StateTypes.LADDER) {
             return state.getFacing().getOppositeFace() == bukkitFace;
         } else if (BlockTags.TRAPDOORS.contains(blockMaterial)) {

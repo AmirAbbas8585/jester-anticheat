@@ -13,7 +13,12 @@ import lombok.experimental.UtilityClass;
 public final class EntityInterpolations {
     public static EntityInterpolation create(GrimPlayer player, PacketEntity entity, SimpleCollisionBox position) {
         if (player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_26_3) && usesStepped(entity.type)) {
-            return new SteppedEntityInterpolation(updateInterval(entity.type), position);
+            int interval = updateInterval(entity.type);
+            if (player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_26_4)) {
+                return new ac.jester.anticheat.utils.data.interpolation.stepped.v26_4.SteppedEntityInterpolation(interval, entity.type == EntityTypes.PLAYER ? 3 : interval, position);
+            }
+
+            return new SteppedEntityInterpolation(interval, position);
         }
 
         return new LegacyEntityInterpolation(player, entity, position);

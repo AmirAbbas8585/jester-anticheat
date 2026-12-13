@@ -754,6 +754,10 @@ public class PredictionEngine {
         if (player.inVehicle() && player.compensatedEntities.self.getRiding().isBoat)
             return false;
 
+        if (player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_26_4) && !player.inVehicle()
+                && !player.isJumping && !player.isSwimming)
+            return false;
+
         SimpleCollisionBox oldBox = player.inVehicle() ? GetBoundingBox.getCollisionBoxForPlayer(player, player.lastX, player.lastY, player.lastZ) :
                 GetBoundingBox.getBoundingBoxFromPosAndSize(player, player.lastX, player.lastY, player.lastZ, 0.6f, 1.8f);
 

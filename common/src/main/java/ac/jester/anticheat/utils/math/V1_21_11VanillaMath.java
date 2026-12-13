@@ -4,7 +4,7 @@ import lombok.experimental.UtilityClass;
 import org.jetbrains.annotations.Contract;
 
 @UtilityClass
-public class ModernVanillaMath {
+public class V1_21_11VanillaMath {
     private static final float[] SIN = new float[65536];
 
     static {

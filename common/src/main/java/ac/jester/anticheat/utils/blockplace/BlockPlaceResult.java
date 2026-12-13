@@ -5,6 +5,7 @@ import ac.jester.anticheat.utils.anticheat.update.BlockPlace;
 import ac.jester.anticheat.utils.blockstate.helper.BlockFaceHelper;
 import ac.jester.anticheat.utils.collisions.CollisionData;
 import ac.jester.anticheat.utils.collisions.datatypes.CollisionBox;
+import ac.jester.anticheat.utils.data.tags.SyncedTags;
 import ac.jester.anticheat.utils.latency.CompensatedWorld;
 import ac.jester.anticheat.utils.math.Vector3dm;
 import ac.jester.anticheat.utils.nmsutil.Dripstone;
@@ -52,7 +53,8 @@ public enum BlockPlaceResult {
 
         WrappedBlockState below = place.getBelowState();
 
-        if (!BlockTags.ICE.contains(below.getType()) && below.getType() != StateTypes.BARRIER) {
+        boolean cannotSupportSnow = below.getType() == StateTypes.ICE || below.getType() == StateTypes.BARRIER || below.getType() == StateTypes.PACKED_ICE && player.getClientVersion().isOlderThan(ClientVersion.V_26_4);
+        if (!cannotSupportSnow) {
             boolean set = false;
             if (below.getType() != StateTypes.HONEY_BLOCK && below.getType() != StateTypes.SOUL_SAND) {
                 if (place.isFullFace(BlockFace.DOWN)) {
@@ -146,7 +148,7 @@ public enum BlockPlaceResult {
         WrappedBlockState amethyst = place.material.createBlockState(CompensatedWorld.blockVersion);
         amethyst.setFacing(place.getFace());
         if (place.isFullFace(place.getFace().getOppositeFace())) place.set(amethyst);
-    }, ItemTypes.AMETHYST_CLUSTER, ItemTypes.SMALL_AMETHYST_BUD, ItemTypes.MEDIUM_AMETHYST_BUD, ItemTypes.LARGE_AMETHYST_BUD),
+    }, ItemTypes.AMETHYST_CLUSTER, ItemTypes.SMALL_AMETHYST_BUD, ItemTypes.MEDIUM_AMETHYST_BUD, ItemTypes.LARGE_AMETHYST_BUD, ItemTypes.ICE_CRYSTAL),
 
     BAMBOO((player, place) -> {
         Vector3i clicked = place.position;
@@ -310,13 +312,13 @@ public enum BlockPlaceResult {
         BlockFace primaryDir = place.getNearestVerticalDirection().getOppositeFace();
         WrappedBlockState typePlacingOn = place.getDirectionalState(primaryDir.getOppositeFace());
 
-        boolean primarySameType = typePlacingOn.hasProperty(StateValue.VERTICAL_DIRECTION) && typePlacingOn.getVerticalDirection().name().equals(primaryDir.name());
+        boolean primarySameType = Dripstone.canConnect(player, place.getMaterial(), typePlacingOn, primaryDir);
         boolean primaryValid = place.isFullFace(primaryDir.getOppositeFace()) || primarySameType;
 
         if (!primaryValid) {
             BlockFace secondaryDirection = primaryDir.getOppositeFace();
             WrappedBlockState secondaryType = place.getDirectionalState(secondaryDirection.getOppositeFace());
-            boolean secondarySameType = secondaryType.hasProperty(StateValue.VERTICAL_DIRECTION) && secondaryType.getVerticalDirection().name().equals(primaryDir.name());
+            boolean secondarySameType = Dripstone.canConnect(player, place.getMaterial(), secondaryType, secondaryDirection);
 
             primaryDir = secondaryDirection;
             primaryValid = place.isFullFace(secondaryDirection.getOppositeFace()) || secondarySameType;
@@ -331,7 +333,7 @@ public enum BlockPlaceResult {
         Dripstone.update(player, toPlace, placedPos.getX(), placedPos.getY(), placedPos.getZ(), place.isSecondaryUse());
 
         place.set(toPlace);
-    }, ItemTypes.POINTED_DRIPSTONE, ItemTypes.SULFUR_SPIKE),
+    }, ItemTypes.POINTED_DRIPSTONE, ItemTypes.SULFUR_SPIKE, ItemTypes.ICICLE),
 
     CACTUS((player, place) -> {
         for (BlockFace face : BlockPlace.BY_2D) {
@@ -499,7 +501,7 @@ public enum BlockPlaceResult {
 
     WATERLILY((player, place) -> {
         WrappedBlockState below = place.getDirectionalState(BlockFace.DOWN);
-        if (!place.isInLiquid() && (Materials.isWater(player.getClientVersion(), below) || place.isOn(StateTypes.ICE, StateTypes.FROSTED_ICE))) {
+        if (!place.isInLiquid() && (Materials.isWater(player.getClientVersion(), below) || player.tagManager.block(SyncedTags.SUPPORTS_LILY_PAD).contains(below.getType()))) {
             place.set();
         }
     }, ItemTypes.LILY_PAD),

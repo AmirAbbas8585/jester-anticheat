@@ -8,6 +8,7 @@ import ac.jester.anticheat.utils.blockplace.BlockPlaceResult;
 import ac.jester.anticheat.utils.blockplace.ConsumesBlockPlace;
 import ac.jester.anticheat.utils.change.BlockModification;
 import ac.jester.anticheat.utils.data.*;
+import ac.jester.anticheat.utils.data.tags.SyncedTags;
 import ac.jester.anticheat.utils.inventory.Inventory;
 import ac.jester.anticheat.utils.latency.CompensatedWorld;
 import ac.jester.anticheat.utils.math.GrimMath;
@@ -388,7 +389,7 @@ public class CheckManagerListener extends PacketListenerAbstract {
             blockPlace.replaceClicked = false;
 
             if (player.compensatedWorld.getWaterFluidLevelAt(data.position().getX(), data.position().getY(), data.position().getZ()) > 0
-                    || data.state().getType() == StateTypes.ICE || data.state().getType() == StateTypes.FROSTED_ICE) {
+                    || player.tagManager.block(SyncedTags.SUPPORTS_LILY_PAD).contains(data.state().getType())) {
                 Vector3i pos = data.position();
                 pos = pos.add(0, 1, 0);
 

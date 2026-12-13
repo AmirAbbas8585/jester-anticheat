@@ -1,6 +1,7 @@
 package ac.jester.anticheat.utils.math;
 
 import ac.jester.anticheat.utils.collisions.datatypes.SimpleCollisionBox;
+import com.github.retrooper.packetevents.protocol.player.ClientVersion;
 import com.github.retrooper.packetevents.util.Vector3d;
 import lombok.experimental.UtilityClass;
 import org.jetbrains.annotations.Contract;
@@ -36,5 +37,11 @@ public class VectorUtils {
         double z = GrimMath.clamp(toClamp.getZ(), -3.0E7D, 3.0E7D);
 
         return new Vector3d(x, y, z);
+    }
+
+    public static @NotNull Vector3dm normalize(@NotNull ClientVersion version, @NotNull Vector3dm vector) {
+        double length = vector.length();
+        double minLength = version.isNewerThanOrEquals(ClientVersion.V_1_21_2) ? 1.0E-5F : 1.0E-4D;
+        return length < minLength ? new Vector3dm() : new Vector3dm(vector.getX() / length, vector.getY() / length, vector.getZ() / length);
     }
 }

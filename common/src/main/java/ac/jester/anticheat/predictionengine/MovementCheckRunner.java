@@ -132,10 +132,12 @@ public class MovementCheckRunner extends Check implements PositionCheck {
         player.onGround = update.isOnGround();
 
         if (!player.isFlying && player.isSneaking && Collisions.isAboveGround(player)) {
-            double posX = Math.max(0.05, GrimMath.clamp(player.actualMovement.getX(), -16, 16) + 0.05);
-            double posZ = Math.max(0.05, GrimMath.clamp(player.actualMovement.getZ(), -16, 16) + 0.05);
-            double negX = Math.min(-0.05, GrimMath.clamp(player.actualMovement.getX(), -16, 16) - 0.05);
-            double negZ = Math.min(-0.05, GrimMath.clamp(player.actualMovement.getZ(), -16, 16) - 0.05);
+            double movedX = GrimMath.clamp(player.x - player.lastX, -16, 16);
+            double movedZ = GrimMath.clamp(player.z - player.lastZ, -16, 16);
+            double posX = Math.max(0.05, movedX + 0.05);
+            double posZ = Math.max(0.05, movedZ + 0.05);
+            double negX = Math.min(-0.05, movedX - 0.05);
+            double negZ = Math.min(-0.05, movedZ - 0.05);
 
             Vector3dm NE = Collisions.maybeBackOffFromEdge(new Vector3dm(posX, 0, negZ), player, true);
             Vector3dm NW = Collisions.maybeBackOffFromEdge(new Vector3dm(negX, 0, negZ), player, true);
@@ -478,7 +480,7 @@ public class MovementCheckRunner extends Check implements PositionCheck {
             }
             boolean lavaBugFix = player.wasTouchingLava && player.predictedVelocity.isJump() &&
                     player.predictedVelocity.vector.getY() < 0.06 && player.predictedVelocity.vector.getY() > -0.02;
-            if (!player.predictedVelocity.isKnockback() && !lavaBugFix && player.getSetbackTeleportUtil().getRequiredSetBack().getVelocity() != null) {
+            if (!player.predictedVelocity.isKnockback() && !lavaBugFix && setbackVel != null && setbackVel.lengthSquared() > 0) {
                 player.getSetbackTeleportUtil().executeForceResync();
             }
         }

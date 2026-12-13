@@ -30,6 +30,7 @@ import ac.jester.anticheat.utils.data.packetentity.PacketEntity;
 import ac.jester.anticheat.utils.data.packetentity.PacketEntityHappyGhast;
 import ac.jester.anticheat.utils.data.packetentity.PacketEntityNautilus;
 import ac.jester.anticheat.utils.data.packetentity.PacketEntitySelf;
+import ac.jester.anticheat.utils.data.tags.SyncedTag;
 import ac.jester.anticheat.utils.data.tags.SyncedTags;
 import ac.jester.anticheat.utils.enums.FluidTag;
 import ac.jester.anticheat.utils.enums.Pose;
@@ -62,6 +63,8 @@ import com.github.retrooper.packetevents.protocol.player.GameMode;
 import com.github.retrooper.packetevents.protocol.player.User;
 import com.github.retrooper.packetevents.protocol.world.BlockFace;
 import com.github.retrooper.packetevents.protocol.world.dimension.DimensionType;
+import com.github.retrooper.packetevents.protocol.world.generation.fluids.Fluid;
+import com.github.retrooper.packetevents.protocol.world.generation.fluids.Fluids;
 import com.github.retrooper.packetevents.util.Vector3d;
 import com.github.retrooper.packetevents.util.Vector3i;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
@@ -252,7 +255,8 @@ public class GrimPlayer implements GrimUser {
     public boolean wasLastPredictionCompleteChecked;
     public boolean isJumping;
     public boolean lastJumping;
-    public EntityFluidInteraction fluidInteraction = new EntityFluidInteraction(this, FluidTag.WATER, FluidTag.LAVA);
+    public boolean touchedWaterWhileMoving;
+    public final @NotNull EntityFluidInteraction fluidInteraction;
     public boolean canFloatWhileRidden = false;
 
     public GrimPlayer(@NotNull User user) {
@@ -274,6 +278,7 @@ public class GrimPlayer implements GrimUser {
         checkManager = new CheckManager(this);
         punishmentManager = new PunishmentManager(this);
         this.tagManager = new SyncedTags(this);
+        this.fluidInteraction = EntityFluidInteraction.create(this);
         movementCheckRunner = new MovementCheckRunner(this);
 
         uncertaintyHandler = new UncertaintyHandler(this);
@@ -1004,6 +1009,22 @@ public class GrimPlayer implements GrimUser {
     public double getFluidHeight(FluidTag fluidTag) {
         if (getClientVersion().isOlderThanOrEquals(ClientVersion.V_1_21_11)) return this.fluidHeight.getDouble(fluidTag);
         return this.fluidInteraction.getFluidHeight(fluidTag);
+    }
+
+    public double getFluidJumpHeight(FluidTag travelFluid) {
+        if (getClientVersion().isNewerThanOrEquals(ClientVersion.V_26_4)) {
+            return this.fluidInteraction.getMaxFluidHeight();
+        }
+
+        return getFluidHeight(travelFluid);
+    }
+
+    public boolean isInFluid(SyncedTag<Fluid> tag) {
+        if (getClientVersion().isOlderThan(ClientVersion.V_26_3)) {
+            return (tag.contains(Fluids.WATER) && wasTouchingWater) || (tag.contains(Fluids.LAVA) && wasTouchingLava);
+        }
+
+        return this.fluidInteraction.getFluidHeight(tag) > 0;
     }
 
     public boolean isEyeInFluid(FluidTag fluidTag) {

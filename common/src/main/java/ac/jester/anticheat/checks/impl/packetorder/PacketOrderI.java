@@ -71,7 +71,7 @@ public class PacketOrderI extends Check implements PostPredictionCheck {
                 case STAB:
                     onAttack(event);
                     break;
-                case RELEASE_USE_ITEM:
+                case RELEASE_USE_ITEM, CANCEL_USE_ITEM:
                     if (player.packetOrderProcessor.isAttackingOrStabbing() || player.packetOrderProcessor.isRightClicking() || player.packetOrderProcessor.isPicking() || player.packetOrderProcessor.isDigging()) {
                         String verbose = "type=release, attacking=" + player.packetOrderProcessor.isAttackingOrStabbing()
                                 + ", rightClicking=" + player.packetOrderProcessor.isRightClicking()

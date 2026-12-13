@@ -291,6 +291,7 @@ public class Check extends GrimProcessor implements AbstractCheck {
 
     public boolean canCancel(com.github.retrooper.packetevents.protocol.player.DiggingAction action) {
         return action != com.github.retrooper.packetevents.protocol.player.DiggingAction.RELEASE_USE_ITEM
+                && action != com.github.retrooper.packetevents.protocol.player.DiggingAction.CANCEL_USE_ITEM
                 && (action != com.github.retrooper.packetevents.protocol.player.DiggingAction.DROP_ITEM
                         && action != com.github.retrooper.packetevents.protocol.player.DiggingAction.DROP_ITEM_STACK
                         || player.getClientVersion().isOlderThanOrEquals(ClientVersion.V_1_8));
