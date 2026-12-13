@@ -24,6 +24,12 @@ import java.util.UUID;
 
 public final class ViolationLogGui implements Listener {
     private static final int PAGE_SIZE = 45;
+    private static final String ACCENT = "§x§d§4§a§3§7§3";
+    private static final String SKY    = "§x§9§e§c§5§f§e";
+    private static final String CORAL  = "§x§e§0§7§a§7§a";
+    private static final String TEXT   = "§x§e§5§e§7§e§b";
+    private static final String MUTED  = "§x§9§c§a§3§a§f";
+    private static final String SLATE  = "§x§5§a§6§2§7§0";
     private static final DateTimeFormatter DATE =
             DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss").withZone(ZoneId.systemDefault());
 
@@ -64,7 +70,7 @@ public final class ViolationLogGui implements Listener {
 
                         LogHolder holder = new LogHolder(targetName, page);
                         Inventory inv = Bukkit.createInventory(holder, 54,
-                                "§6ᴀᴄ §8» §fLogs: §e" + targetName + " §8(page " + (page + 1) + ")");
+                                ACCENT + "ᴊᴇꜱᴛᴇʀ " + SLATE + "» " + TEXT + "Logs: " + SKY + targetName + SLATE + " (page " + (page + 1) + ")");
                         holder.inventory = inv;
 
                         int slot = 0;
@@ -73,15 +79,15 @@ public final class ViolationLogGui implements Listener {
                         }
 
                         if (pageEntries.isEmpty()) {
-                            inv.setItem(22, named(Material.BARRIER, "§cNo logged violations",
-                                    List.of("§7Nothing recorded for §e" + targetName)));
+                            inv.setItem(22, named(Material.BARRIER, CORAL + "No logged violations",
+                                    List.of(MUTED + "Nothing recorded for " + SKY + targetName)));
                         }
 
                         if (page > 0) {
-                            inv.setItem(45, named(Material.ARROW, "§ePrevious page", List.of()));
+                            inv.setItem(45, named(Material.ARROW, ACCENT + "Previous page", List.of()));
                         }
                         if (hasNext) {
-                            inv.setItem(53, named(Material.ARROW, "§eNext page", List.of()));
+                            inv.setItem(53, named(Material.ARROW, ACCENT + "Next page", List.of()));
                         }
 
                         viewer.openInventory(inv);
@@ -91,17 +97,17 @@ public final class ViolationLogGui implements Listener {
 
     private static ItemStack buildEntryItem(DatabaseManager.ViolationEntry entry) {
         List<String> lore = new ArrayList<>();
-        lore.add("§7Violations: §6x" + (int) entry.vl);
-        lore.add("§7Ping: §6" + entry.ping + "ms §7TPS: §6" + String.format("%.1f", entry.tps));
-        lore.add("§7Time: §f" + DATE.format(Instant.ofEpochMilli(entry.flaggedAt)));
+        lore.add(MUTED + "Violations: " + ACCENT + "x" + (int) entry.vl);
+        lore.add(MUTED + "Ping: " + TEXT + entry.ping + "ms  " + MUTED + "TPS: " + TEXT + String.format("%.1f", entry.tps));
+        lore.add(MUTED + "Time: " + TEXT + DATE.format(Instant.ofEpochMilli(entry.flaggedAt)));
         if (entry.verbose != null && !entry.verbose.isEmpty()) {
             lore.add("");
             String verbose = entry.verbose;
             for (int i = 0; i < verbose.length() && i < 120; i += 40) {
-                lore.add("§8" + verbose.substring(i, Math.min(verbose.length(), i + 40)));
+                lore.add(SLATE + verbose.substring(i, Math.min(verbose.length(), i + 40)));
             }
         }
-        return named(Material.PAPER, "§e" + entry.checkName, lore);
+        return named(Material.PAPER, CORAL + entry.checkName, lore);
     }
 
     private static ItemStack named(Material material, String name, List<String> lore) {

@@ -16,7 +16,7 @@ public class BaseConfigManager {
     @Getter
     private boolean printAlertsToConsole = false;
     @Getter
-    private String prefix = "&#c19a6bᴊᴇꜱᴛᴇʀ &8»";
+    private String prefix = "&#d4a373ᴊᴇꜱᴛᴇʀ &#5a6270»";
     @Getter
     private String webhookNotEnabled;
     @Getter
@@ -60,12 +60,12 @@ public class BaseConfigManager {
         }
 
         printAlertsToConsole = config.getBooleanElse("alerts.print-to-console", true);
-        prefix = config.getStringElse("prefix", "&#c19a6bᴊᴇꜱᴛᴇʀ &8»");
+        prefix = config.getStringElse("prefix", "&#d4a373ᴊᴇꜱᴛᴇʀ &#5a6270»");
 
-        webhookNotEnabled = config.getStringElse("webhook-not-enabled", "%prefix% &cDiscord webhooks are not enabled!");
-        webhookTestMessage = config.getStringElse("webhook-test-message", "Jester Anti Cheat webhook test");
-        webhookTestSucceeded = config.getStringElse("webhook-test-succeeded", "%prefix% &aDiscord webhook test succeeded!");
-        webhookTestFailed = config.getStringElse("webhook-test-failed", "%prefix% &cDiscord webhook test failed! See console for details.");
+        webhookNotEnabled = config.getStringElse("webhook-not-enabled", "%prefix% <color:#e07a7a>Discord webhooks are not enabled.</color>");
+        webhookTestMessage = config.getStringElse("webhook-test-message", "Jester AntiCheat webhook test");
+        webhookTestSucceeded = config.getStringElse("webhook-test-succeeded", "%prefix% <color:#86c79a>Discord webhook test succeeded.</color>");
+        webhookTestFailed = config.getStringElse("webhook-test-failed", "%prefix% <color:#e07a7a>Discord webhook test failed. See console for details.</color>");
 
         disconnectTimeout = config.getStringElse("disconnect.timeout", "<lang:disconnect.timeout>");
         disconnectClosed = config.getStringElse("disconnect.closed", "<lang:disconnect.timeout>");

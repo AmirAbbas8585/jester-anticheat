@@ -43,7 +43,17 @@ public final class ConfigMigrator {
             new DefaultChange("config.yml", 3, "checks.MovementA.minimum-tps", 19.5),
             new DefaultChange("config.yml", 3, "checks.Fly.minimum-tps", 19.0),
             new DefaultChange("config.yml", 3, "checks.Reach.dont-alert-until", 4),
-            new DefaultChange("discord.yml", 2, "embed-title", "**Jester Alert**")
+            new DefaultChange("discord.yml", 2, "embed-title", "**Jester Alert**"),
+            new DefaultChange("messages.yml", 5, "alerts-format", "%prefix% <color:#a9c8ff>%player%</color> <white>failed</white> <color:#ff5348>%check_name%</color> <dark_gray>[</dark_gray><color:#c19a6b>x%vl%</color> <dark_gray>|</dark_gray> <color:#c19a6b>%ping%ms</color><dark_gray>]</dark_gray>"),
+            new DefaultChange("messages.yml", 5, "alerts-format-proxy", "%prefix% <dark_gray>[</dark_gray><color:#ff5348>ᴘʀᴏxʏ</color><dark_gray>]</dark_gray> <color:#a9c8ff>%player%</color> <white>failed</white> <color:#ff5348>%check_name%</color> <dark_gray>[</dark_gray><color:#c19a6b>x%vl%</color><dark_gray>]</dark_gray>"),
+            new DefaultChange("messages.yml", 5, "alerts-enabled", "%prefix% <white>ᴀʟᴇʀᴛꜱ</white> <color:#a9c8ff>ᴇɴᴀʙʟᴇᴅ</color>"),
+            new DefaultChange("messages.yml", 5, "alerts-disabled", "%prefix% <white>ᴀʟᴇʀᴛꜱ</white> <color:#ff5348>ᴅɪꜱᴀʙʟᴇᴅ</color>"),
+            new DefaultChange("messages.yml", 5, "verbose-enabled", "%prefix% <white>ᴠᴇʀʙᴏꜱᴇ</white> <color:#a9c8ff>ᴇɴᴀʙʟᴇᴅ</color>"),
+            new DefaultChange("messages.yml", 5, "verbose-disabled", "%prefix% <white>ᴠᴇʀʙᴏꜱᴇ</white> <color:#ff5348>ᴅɪꜱᴀʙʟᴇᴅ</color>"),
+            new DefaultChange("messages.yml", 5, "brands-enabled", "%prefix% <white>ʙʀᴀɴᴅꜱ</white> <color:#a9c8ff>ᴇɴᴀʙʟᴇᴅ</color>"),
+            new DefaultChange("messages.yml", 5, "brands-disabled", "%prefix% <white>ʙʀᴀɴᴅꜱ</white> <color:#ff5348>ᴅɪꜱᴀʙʟᴇᴅ</color>"),
+            new DefaultChange("messages.yml", 5, "update-available", "%prefix% <yellow>A new version is available: <green>%latest%</green> <gray>(running <red>%current%</red>)"),
+            new DefaultChange("config.yml", 7, "prefix", "&#c19a6bᴊᴇꜱᴛᴇʀ &8»")
     );
 
     private ConfigMigrator() {
