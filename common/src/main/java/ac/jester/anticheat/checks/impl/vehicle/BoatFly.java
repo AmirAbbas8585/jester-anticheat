@@ -84,10 +84,16 @@ public final class BoatFly extends Check implements PacketCheck {
         risingTicks++;
         totalRise += dy;
 
-        if (risingTicks >= minRiseTicks && totalRise >= minRise
-                && player.isTickingReliablyFor(5) && player.getTransactionPing() < 500) {
-            flagAndAlert(String.format("risingTicks=%d rise=%.2f ping=%dms",
-                    risingTicks, totalRise, player.getTransactionPing()));
+        boolean bedrock = player.isBedrock();
+        int reqTicks = bedrock ? Math.max(minRiseTicks * 2, 30) : minRiseTicks;
+        double reqRise = bedrock ? Math.max(minRise * 1.5, 5.0) : minRise;
+        int maxPing = bedrock ? 350 : 500;
+
+        if (risingTicks >= reqTicks && totalRise >= reqRise
+                && player.isTickingReliablyFor(5) && player.getTransactionPing() < maxPing) {
+            flagAndAlert(String.format("risingTicks=%d rise=%.2f ping=%dms%s",
+                    risingTicks, totalRise, player.getTransactionPing(),
+                    bedrock ? " [bedrock]" : ""));
             reset();
         }
     }

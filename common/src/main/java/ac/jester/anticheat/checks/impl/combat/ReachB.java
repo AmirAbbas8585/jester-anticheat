@@ -12,6 +12,7 @@ import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.event.PacketSendEvent;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
 import com.github.retrooper.packetevents.protocol.packettype.PacketTypeCommon;
+import com.github.retrooper.packetevents.protocol.player.GameMode;
 import com.github.retrooper.packetevents.util.Vector3d;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientInteractEntity;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerDestroyEntities;
@@ -109,6 +110,7 @@ public final class ReachB extends Check implements PacketCheck {
         if (entityId == null) return;
         int id = entityId;
 
+        if (player.gamemode == GameMode.CREATIVE || player.gamemode == GameMode.SPECTATOR) return;
         if (System.currentTimeMillis() - lastSelfKnockbackMs < knockbackGraceMs) return;
 
         if (player.inVehicle()) return;
@@ -137,15 +139,19 @@ public final class ReachB extends Check implements PacketCheck {
         double dz = eyeZ - clamp(eyeZ, t.z[i] - half, t.z[i] + half);
         double distance = Math.sqrt(dx * dx + dy * dy + dz * dz);
 
-        double allowed = maxReach + baseLenience + player.getTransactionPing() * pingLeniencePerMs;
+        boolean bedrock = player.isBedrock();
+        if (bedrock && player.getTransactionPing() > 350) return;
+        double effectiveMaxReach = bedrock ? Math.max(maxReach, 6.2) : maxReach;
+        double allowed = effectiveMaxReach + baseLenience + player.getTransactionPing() * pingLeniencePerMs;
 
         if (distance > maxPlausibleDistance) return;
 
         if (distance > allowed) {
             int bad = consecutiveBad.merge(id, 1, Integer::sum);
             if (bad >= minConsecutive) {
-                flagAndAlert(String.format("distance=%.2f max=%.2f ping=%dms",
-                        distance, allowed, player.getTransactionPing()));
+                flagAndAlert(String.format("distance=%.2f max=%.2f ping=%dms%s",
+                        distance, allowed, player.getTransactionPing(),
+                        bedrock ? " [bedrock]" : ""));
                 consecutiveBad.remove(id);
             }
         } else {

@@ -48,8 +48,14 @@ public final class BedrockPolicy {
             "Tower", "ScaffoldGoDown", "Baritone",
             "PacketOrderA", "PacketOrderB", "PacketOrderC", "PacketOrderD", "PacketOrderE", "PacketOrderF", "PacketOrderG", "PacketOrderH", "PacketOrderI", "PacketOrderJ", "PacketOrderK", "PacketOrderL", "PacketOrderM", "PacketOrderN", "PacketOrderO", "PacketOrderP");
 
+    private static final Set<String> BLATANT_BEDROCK_CHECKS = Set.of(
+            "fly", "boatfly", "entityfly", "reachb"
+    );
+
     private static volatile boolean enabled = true;
+    private static volatile boolean blatantChecks = true;
     private static volatile boolean disableAll = false;
+    private static volatile boolean hasCustomList = false;
     private static volatile Set<String> disabled = lower(DEFAULT_DISABLED);
 
     private static volatile boolean apisChecked = false;
@@ -60,8 +66,10 @@ public final class BedrockPolicy {
 
     public static void reload(ConfigManager config) {
         enabled = config.getBooleanElse("bedrock.enabled", true);
+        blatantChecks = config.getBooleanElse("bedrock.blatant-checks", true);
         List<String> configured = config.getStringListElse("bedrock.disabled-checks", List.of());
-        Set<String> resolved = configured.isEmpty() ? lower(DEFAULT_DISABLED) : lower(configured);
+        hasCustomList = !configured.isEmpty();
+        Set<String> resolved = hasCustomList ? lower(configured) : lower(DEFAULT_DISABLED);
         disableAll = resolved.contains("*") || resolved.contains("all");
         disabled = resolved;
     }
@@ -120,7 +128,11 @@ public final class BedrockPolicy {
         if (!enabled || configName == null) return false;
         if (!player.isBedrock()) return false;
         if (disableAll) return true;
-        return disabled.contains(configName.toLowerCase(Locale.ROOT));
+        String lowerName = configName.toLowerCase(Locale.ROOT);
+        if (blatantChecks && !hasCustomList && BLATANT_BEDROCK_CHECKS.contains(lowerName)) {
+            return false;
+        }
+        return disabled.contains(lowerName);
     }
 
     public static boolean isEnabled() {

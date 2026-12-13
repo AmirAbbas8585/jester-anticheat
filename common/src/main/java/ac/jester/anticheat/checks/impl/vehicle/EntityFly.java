@@ -83,11 +83,17 @@ public final class EntityFly extends Check implements PacketCheck {
         risingTicks++;
         totalRise += dy;
 
-        if (risingTicks >= minRiseTicks && totalRise >= minRise
-                && player.isTickingReliablyFor(5) && player.getTransactionPing() < 500) {
-            flagAndAlert(String.format("mount=%s risingTicks=%d rise=%.2f ping=%dms",
+        boolean bedrock = player.isBedrock();
+        int reqTicks = bedrock ? Math.max(minRiseTicks * 2, 45) : minRiseTicks;
+        double reqRise = bedrock ? Math.max(minRise * 1.5, 6.5) : minRise;
+        int maxPing = bedrock ? 350 : 500;
+
+        if (risingTicks >= reqTicks && totalRise >= reqRise
+                && player.isTickingReliablyFor(5) && player.getTransactionPing() < maxPing) {
+            flagAndAlert(String.format("mount=%s risingTicks=%d rise=%.2f ping=%dms%s",
                     riding.type == null ? "?" : riding.type.getName().getKey(),
-                    risingTicks, totalRise, player.getTransactionPing()));
+                    risingTicks, totalRise, player.getTransactionPing(),
+                    bedrock ? " [bedrock]" : ""));
             reset();
         }
     }

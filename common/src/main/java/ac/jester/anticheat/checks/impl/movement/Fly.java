@@ -63,10 +63,17 @@ public final class Fly extends Check implements PostPredictionCheck {
             return;
         }
 
-        if (++airTicks < minAirTicks) return;
+        boolean bedrock = player.isBedrock();
+        if (bedrock && player.getTransactionPing() > 350) {
+            airTicks = 0;
+            return;
+        }
+        int requiredAirTicks = bedrock ? Math.max(minAirTicks * 2, 90) : minAirTicks;
+        if (++airTicks < requiredAirTicks) return;
 
-        flagAndAlert(String.format("airTicks=%d y=%.2f dY=%.4f ping=%dms",
-                airTicks, player.y, player.y - previousY, player.getTransactionPing()));
+        flagAndAlert(String.format("airTicks=%d y=%.2f dY=%.4f ping=%dms%s",
+                airTicks, player.y, player.y - previousY, player.getTransactionPing(),
+                bedrock ? " [bedrock]" : ""));
         airTicks = 0;
     }
 
@@ -125,7 +132,8 @@ public final class Fly extends Check implements PostPredictionCheck {
         double x = player.x;
         double z = player.z;
 
-        for (double dy = 0.0; dy <= supportSearchDepth; dy += 0.5) {
+        double searchDepth = player.isBedrock() ? supportSearchDepth + 2.0 : supportSearchDepth;
+        for (double dy = 0.0; dy <= searchDepth; dy += 0.5) {
             if (isSupporting(x, player.y - dy, z)) return true;
         }
         double half = 0.31;
