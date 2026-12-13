@@ -147,7 +147,7 @@ public final class PistonPushReaction {
 
     private static Set<StateType> of(String names) {
         Set<StateType> types = new HashSet<>();
-        for (String name : names.trim().split("\s+")) {
+        for (String name : names.trim().split("\\s+")) {
             StateType type = com.github.retrooper.packetevents.protocol.world.states.type.StateTypes.getByName(name);
             if (type != null) types.add(type);
         }
