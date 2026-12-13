@@ -150,17 +150,17 @@ public class PunishmentManager implements ConfigReloadable {
     }
 
     private static final List<String> DEFAULT_ALERT_HOVER = List.of(
-            "<color:#c19a6b>•</color> <white>Player:</white> <color:#a9c8ff>%player%</color>",
-            "<color:#c19a6b>•</color> <white>Brand:</white> <color:#a9c8ff>%brand%</color> <color:#c19a6b>(%client_version%)</color>",
-            "<color:#c19a6b>•</color> <white>Check:</white> <color:#ff5348>%check_name%</color>",
-            "<color:#c19a6b>•</color> <white>Violations:</white> <color:#ff5348>x%vl%</color> <white>/</white> <color:#c19a6b>%max_vl%</color>",
-            "<color:#c19a6b>•</color> <white>Ping:</white> <color:#c19a6b>%ping%ms</color>  <white>TPS:</white> <color:#c19a6b>%tps%</color>",
-            "<color:#c19a6b>•</color> <white>Position:</white> <color:#a9c8ff>%x%, %y%, %z%</color> <dark_gray>(</dark_gray><color:#a9c8ff>%gamemode%</color><dark_gray>)</dark_gray>",
+            "<color:#d4a373>•</color> <color:#9ca3af>Player:</color> <color:#9ec5fe>%player%</color>",
+            "<color:#d4a373>•</color> <color:#9ca3af>Brand:</color> <color:#e5e7eb>%brand%</color> <color:#5a6270>(</color><color:#d4a373>%client_version%</color><color:#5a6270>)</color>",
+            "<color:#d4a373>•</color> <color:#9ca3af>Check:</color> <color:#e07a7a>%check_name%</color>",
+            "<color:#d4a373>•</color> <color:#9ca3af>Violations:</color> <color:#e07a7a>x%vl%</color> <color:#5a6270>/</color> <color:#d4a373>%max_vl%</color>",
+            "<color:#d4a373>•</color> <color:#9ca3af>Ping:</color> <color:#e5e7eb>%ping%ms</color>  <color:#9ca3af>TPS:</color> <color:#e5e7eb>%tps%</color>",
+            "<color:#d4a373>•</color> <color:#9ca3af>Position:</color> <color:#e5e7eb>%x%, %y%, %z%</color> <color:#5a6270>(</color><color:#9ca3af>%gamemode%</color><color:#5a6270>)</color>",
             "",
-            "<white>Info:</white> <color:#a9c8ff>%info%</color>",
-            "<white>Verbose:</white> <color:#a9c8ff>%verbose%</color>",
+            "<color:#9ca3af>Info:</color> <color:#e5e7eb>%info%</color>",
+            "<color:#9ca3af>Verbose:</color> <color:#9ec5fe>%verbose%</color>",
             "",
-            "<color:#c19a6b>•</color> <white>Click to teleport</white>");
+            "<color:#d4a373>•</color> <color:#9ca3af>Click to teleport</color>");
 
     private static void executePunishment(GrimPlayer player, Check check,
                                           JesterCheckConfig.CheckSettings checkCfg,
@@ -200,7 +200,9 @@ public class PunishmentManager implements ConfigReloadable {
                 checkCfg.alertCooldownMs
         );
 
-        boolean allowedToPunish = checkCfg.punishable
+        boolean punishmentsGloballyEnabled = GrimAPI.INSTANCE.getConfigManager().getConfig()
+                .getBooleanElse("punishments-enabled", true);
+        boolean allowedToPunish = punishmentsGloballyEnabled && checkCfg.punishable
                 && (!check.isExperimental() || JesterCheckConfig.isExperimentalChecksPunishable());
         if (allowedToPunish && !checkCfg.punishmentCommands.isEmpty()) {
             final String punishKey = check.getConfigName();

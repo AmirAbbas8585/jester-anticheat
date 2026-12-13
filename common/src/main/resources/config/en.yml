@@ -6,14 +6,14 @@
 # Run /jester reload after editing.
 
 # Used by the plugin to update this file after an upgrade. Don't change it.
-config-version: 6
+config-version: 7
 
 # ----------------------------------------------------------------------------
 #  Alerts
 # ----------------------------------------------------------------------------
 
 # Put in front of every message from the plugin.
-prefix: '&#c19a6bᴊᴇꜱᴛᴇʀ &8»'
+prefix: '&#d4a373ᴊᴇꜱᴛᴇʀ &#5a6270»'
 
 alerts:
     # Print alerts in the console as well.
@@ -21,9 +21,9 @@ alerts:
     # Click an alert in chat to teleport to the player.
     clickable: true
     # Placeholders: %player% %check_name% %vl% %verbose% %ping% %tps% %version%
-    format: '%prefix% &#c19a6b%player% &fhas failed &#c19a6b%check_name% &8[&#c19a6bx%vl% &8| &#c19a6b%ping%ms&8]'
+    format: '%prefix% &#9ec5fe%player% &#9ca3afhas failed &#e07a7a%check_name% &#5a6270[&#d4a373x%vl% &#5a6270| &#9ca3af%ping%ms&#5a6270]'
     # The console version of the alert.
-    console-format: '&8[&#c19a6bᴊ&8] %player% failed %check_name% (x%vl%) | %verbose%'
+    console-format: '&8[&#d4a373ᴊ&8] %player% failed %check_name% (x%vl%) | %verbose%'
     # On a BungeeCord/Velocity network: send this server's alerts to the other
     # servers running Jester, and show theirs here. Detected from spigot.yml or
     # paper-global.yml.
@@ -46,6 +46,10 @@ toggle-alerts-on-join: true
 # covered on its own, up to 30 seconds.
 movement-grace:
     join-ms: 3000
+
+# Master switch for all automatic punishment commands. Set to false to run
+# Jester in alert-only mode while testing on a new server.
+punishments-enabled: true
 
 # Beta checks are newer or less proven: most of the BadPackets, Sprint,
 # Elytra, Vehicle, MultiActions and PacketOrder checks. With this on they run
@@ -132,16 +136,18 @@ history:
 #  Bedrock players
 # ----------------------------------------------------------------------------
 
-# Bedrock players (Geyser/Floodgate) are still checked, but Java-specific checks
-# (movement prediction, timer, knockback, reach, aim, click timing, bridging and
-# packet order) are skipped for them by default. Packet-validity and pure cheat
-# checks (such as Crash, Exploit, Nuker and CrystalAura) still run.
-#
-# Bedrock players are detected strictly server-side via Floodgate/Geyser APIs
-# and Floodgate UUIDs (client brands cannot spoof Bedrock status).
+# Bedrock players (Geyser/Floodgate) are detected strictly server-side via
+# Floodgate/Geyser APIs and Floodgate UUIDs. Java-specific checks (movement
+# prediction, timer, knockback, aim, click timing, breaking, placing and packet
+# order) are skipped by default so Geyser players don't false-flag, while Crash,
+# Exploit and protocol-validity checks stay active.
 bedrock:
     # false = check Bedrock players exactly like Java players.
     enabled: true
+    # Catch blatant Bedrock cheats (sustained 4.5s+ mid-air Fly, BoatFly,
+    # EntityFly, and extreme 6.5+ block Reach) using Bedrock-safe relaxed
+    # thresholds that won't false-flag normal Geyser/touch play.
+    blatant-checks: true
     # Leave empty for the built-in skip list. A custom list replaces it.
     # Use ["*"] to exempt Bedrock players from ALL checks completely.
     disabled-checks: []
@@ -220,7 +226,7 @@ checks:
         punishable: false
         max-violations: 20
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # Movement prediction: fly, speed and most other movement hacks. Alert
     # only by default; set punishable once you trust it on your server.
@@ -233,7 +239,7 @@ checks:
         alert-cooldown-ms: 2000       # Max 1 alert per 2s (prevents 1-100 spam)
         minimum-tps: 15.0
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6bMovement&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373Movement&8 &7ping: %ping%ms&8)'
 
     # Claiming to be on the ground mid-fall to avoid fall damage.
     NoFall:
@@ -241,46 +247,46 @@ checks:
         punishable: false
         max-violations: 20
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # Moving through solid blocks.
     Phase:
         enabled: true
         punishable: true
-        max-violations: 5
+        max-violations: 12
         alert-interval: 1
         dont-alert-until: 2
         alert-cooldown-ms: 1500
         minimum-tps: 15.0
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6bMovement&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373Movement&8 &7ping: %ping%ms&8)'
 
     # ── Movement ──────────────────────────────────────────────────────────────
 
     # Jumping at the very edge of a ledge every time.
     AutoParkour:
         enabled: true
-        punishable: true
+        punishable: false
         max-violations: 8
         alert-interval: 1
         dont-alert-until: 4
         alert-cooldown-ms: 3000
         minimum-tps: 14.0
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6bMovement&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373Movement&8 &7ping: %ping%ms&8)'
 
     # In the air, not falling, with nothing holding the player up. Works on
     # its own, so a fly that stays under MovementA's limit is still caught.
     Fly:
         enabled: true
         punishable: true
-        max-violations: 2
+        max-violations: 6
         alert-interval: 1
-        dont-alert-until: 1
+        dont-alert-until: 2
         alert-cooldown-ms: 2000
         minimum-tps: 15.0
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6bMovement&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373Movement&8 &7ping: %ping%ms&8)'
 
     # Jumping again instantly on every landing. Off by default: holding space
     # does the same in vanilla.
@@ -293,7 +299,7 @@ checks:
         alert-cooldown-ms: 1000
         minimum-tps: 14.0
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6bMovement&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373Movement&8 &7ping: %ping%ms&8)'
 
     # Not slowing down while eating, blocking or drawing a bow.
     NoSlow:
@@ -305,7 +311,7 @@ checks:
         alert-cooldown-ms: 1500
         minimum-tps: 15.0
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6bMovement&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373Movement&8 &7ping: %ping%ms&8)'
 
     # ── Timer ─────────────────────────────────────────────────────────────────
 
@@ -315,7 +321,7 @@ checks:
         punishable: false
         max-violations: 20
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # Too many packets in total. Alert only by default, same reason as TimerA.
     PacketLimit:
@@ -327,7 +333,7 @@ checks:
         alert-cooldown-ms: 2000
         minimum-tps: 19.0
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6bMovement&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373Movement&8 &7ping: %ping%ms&8)'
 
     # Missing the end-of-tick packet.
     TickTimer:
@@ -335,7 +341,7 @@ checks:
         punishable: false
         max-violations: 20
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # Game running faster than real time. Alert only by default; proxies and
     # version translation make packet timing jumpy.
@@ -348,7 +354,7 @@ checks:
         alert-cooldown-ms: 1500
         minimum-tps: 19.0
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6bMovement&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373Movement&8 &7ping: %ping%ms&8)'
 
     # Vehicle movement sent faster than the client ticks.
     VehicleTimer:
@@ -356,7 +362,7 @@ checks:
         punishable: false
         max-violations: 20
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # ── Knockback ─────────────────────────────────────────────────────────────
 
@@ -366,7 +372,7 @@ checks:
         punishable: false
         max-violations: 20
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # Taking less knockback than predicted (anti-knockback).
     Knockback:
@@ -378,7 +384,7 @@ checks:
         alert-cooldown-ms: 2000
         minimum-tps: 15.0
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6bCombat&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373Combat&8 &7ping: %ping%ms&8)'
 
     # ── Combat ────────────────────────────────────────────────────────────────
 
@@ -386,38 +392,38 @@ checks:
     AnchorAura:
         enabled: true
         punishable: true
-        max-violations: 3
+        max-violations: 8
         alert-interval: 1
         dont-alert-until: 1
         alert-cooldown-ms: 1000
         minimum-tps: 14.0
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6bCombat&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373Combat&8 &7ping: %ping%ms&8)'
 
     # Swapping to a heavy weapon for one hit and back (MC-28289). Only counts
     # when it repeats.
     AttributeSwap:
         enabled: true
-        punishable: true
+        punishable: false
         max-violations: 5
         alert-interval: 1
         dont-alert-until: 3
         alert-cooldown-ms: 1000
         minimum-tps: 14.0
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6bCombat&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373Combat&8 &7ping: %ping%ms&8)'
 
     # Attacking while blocking with a shield.
     AutoBlock:
         enabled: true
         punishable: true
-        max-violations: 5
+        max-violations: 10
         alert-interval: 1
         dont-alert-until: 2
         alert-cooldown-ms: 1000
         minimum-tps: 14.0
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6bCombat&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373Combat&8 &7ping: %ping%ms&8)'
 
     # Clicking too fast or too regularly.
     AutoClickerA:
@@ -425,11 +431,11 @@ checks:
         punishable: true
         max-violations: 12
         alert-interval: 1
-        dont-alert-until: 1
+        dont-alert-until: 3
         alert-cooldown-ms: 1000
         minimum-tps: 14.0
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6bCombat&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373Combat&8 &7ping: %ping%ms&8)'
 
     # Several swings in one tick, over and over.
     AutoClickerB:
@@ -441,7 +447,7 @@ checks:
         alert-cooldown-ms: 500
         minimum-tps: 19.5
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6bCombat&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373Combat&8 &7ping: %ping%ms&8)'
 
     # Attacking for minutes without moving at all (AFK farm macro). If you
     # allow AFK farming, set punishable to false.
@@ -454,7 +460,7 @@ checks:
         alert-cooldown-ms: 60000
         minimum-tps: 14.0
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6bCombat&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373Combat&8 &7ping: %ping%ms&8)'
 
     # Slow or randomised clicking, judged over several minutes.
     AutoClickerD:
@@ -466,79 +472,79 @@ checks:
         alert-cooldown-ms: 60000
         minimum-tps: 14.0
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6bCombat&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373Combat&8 &7ping: %ping%ms&8)'
 
     # Drinking or throwing a potion the moment damage is taken.
     AutoPot:
         enabled: true
         punishable: true
-        max-violations: 5
+        max-violations: 10
         alert-interval: 1
         dont-alert-until: 2
         alert-cooldown-ms: 1500
         minimum-tps: 14.0
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6bCombat&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373Combat&8 &7ping: %ping%ms&8)'
 
     # Putting a new totem in the off hand faster than a person can.
     AutoTotem:
         enabled: true
         punishable: true
-        max-violations: 3
+        max-violations: 8
         alert-interval: 1
         dont-alert-until: 1
         alert-cooldown-ms: 500
         minimum-tps: 14.0
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6bCombat&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373Combat&8 &7ping: %ping%ms&8)'
 
     # Switching to the best weapon in the same tick as every hit.
     AutoWeapon:
         enabled: true
-        punishable: true
+        punishable: false
         max-violations: 5
         alert-interval: 1
         dont-alert-until: 3
         alert-cooldown-ms: 1000
         minimum-tps: 14.0
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6bCombat&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373Combat&8 &7ping: %ping%ms&8)'
 
     # Placing beds very fast (bed bombing).
     BedAura:
         enabled: true
         punishable: true
-        max-violations: 3
+        max-violations: 8
         alert-interval: 1
         dont-alert-until: 1
         alert-cooldown-ms: 1000
         minimum-tps: 14.0
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6bCombat&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373Combat&8 &7ping: %ping%ms&8)'
 
     # Fake critical hits.
     Criticals:
         enabled: true
         punishable: true
-        max-violations: 5
+        max-violations: 10
         alert-interval: 1
         dont-alert-until: 2
         alert-cooldown-ms: 1000
         minimum-tps: 14.0
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6bCombat&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373Combat&8 &7ping: %ping%ms&8)'
 
     # End crystals placed and hit faster than a person can.
     CrystalAura:
         enabled: true
         punishable: true
-        max-violations: 5
+        max-violations: 10
         alert-interval: 1
         dont-alert-until: 2
         alert-cooldown-ms: 1000
         minimum-tps: 14.0
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6bCombat&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373Combat&8 &7ping: %ping%ms&8)'
 
     # Releasing a bow too early. Off by default: the server works out arrow
     # power itself, and tapping a bow sends the same packets.
@@ -551,7 +557,7 @@ checks:
         alert-cooldown-ms: 1000
         minimum-tps: 14.0
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6bCombat&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373Combat&8 &7ping: %ping%ms&8)'
 
     # Eating or drinking too fast. Off by default: the server times this itself,
     # so the hack gains nothing, and the packet it relies on is sent every time
@@ -565,7 +571,7 @@ checks:
         alert-cooldown-ms: 1500
         minimum-tps: 14.0
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6bCombat&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373Combat&8 &7ping: %ping%ms&8)'
 
     # Hitting outside the target's hitbox.
     Hitboxes:
@@ -573,7 +579,7 @@ checks:
         punishable: false
         max-violations: 20
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # Hitting without swinging.
     KillAuraA:
@@ -581,11 +587,11 @@ checks:
         punishable: true
         max-violations: 10
         alert-interval: 1
-        dont-alert-until: 1
+        dont-alert-until: 3
         alert-cooldown-ms: 1000
         minimum-tps: 14.0
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6bCombat&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373Combat&8 &7ping: %ping%ms&8)'
 
     # Hitting two different entities in one tick.
     KillAuraB:
@@ -593,23 +599,23 @@ checks:
         punishable: true
         max-violations: 8
         alert-interval: 1
-        dont-alert-until: 1
+        dont-alert-until: 3
         alert-cooldown-ms: 500
         minimum-tps: 14.0
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6bCombat&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373Combat&8 &7ping: %ping%ms&8)'
 
     # Hitting while a container is open.
     KillAuraC:
         enabled: true
         punishable: true
-        max-violations: 2
+        max-violations: 6
         alert-interval: 1
-        dont-alert-until: 1
+        dont-alert-until: 2
         alert-cooldown-ms: 500
         minimum-tps: 14.0
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6bCombat&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373Combat&8 &7ping: %ping%ms&8)'
 
     # Hitting something far to the side or behind.
     KillAuraD:
@@ -617,11 +623,11 @@ checks:
         punishable: true
         max-violations: 10
         alert-interval: 1
-        dont-alert-until: 1
+        dont-alert-until: 3
         alert-cooldown-ms: 800
         minimum-tps: 14.0
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6bCombat&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373Combat&8 &7ping: %ping%ms&8)'
 
     # Interacting with several entities in one tick.
     MultiInteractA:
@@ -629,7 +635,7 @@ checks:
         punishable: false
         max-violations: 20
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # Right-clicking several entities in one tick.
     MultiInteractB:
@@ -637,44 +643,44 @@ checks:
         punishable: false
         max-violations: 20
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # Attacking while eating, drinking or drawing a bow.
     Multitask:
         enabled: true
         punishable: true
-        max-violations: 5
+        max-violations: 10
         alert-interval: 1
         dont-alert-until: 2
         alert-cooldown-ms: 1000
         minimum-tps: 14.0
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6bCombat&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373Combat&8 &7ping: %ping%ms&8)'
 
     # Several attacks in one tick.
     NoHitDelay:
         enabled: true
         punishable: true
-        max-violations: 5
+        max-violations: 10
         alert-interval: 1
         dont-alert-until: 2
         alert-cooldown-ms: 1000
         minimum-tps: 14.0
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6bCombat&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373Combat&8 &7ping: %ping%ms&8)'
 
     # Hitting from too far away (simulated).
     Reach:
         enabled: true
         punishable: true
-        max-violations: 3
+        max-violations: 6
         alert-interval: 1
         # Keep this below max-violations, or staff never see an alert before the kick.
         dont-alert-until: 2
         alert-cooldown-ms: 1000
         minimum-tps: 14.0
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6bCombat&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373Combat&8 &7ping: %ping%ms&8)'
 
     # Second reach check with its own entity tracking. Alert only by default.
     ReachB:
@@ -686,7 +692,7 @@ checks:
         alert-cooldown-ms: 1000
         minimum-tps: 14.0
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6bCombat&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373Combat&8 &7ping: %ping%ms&8)'
 
     # Hitting yourself.
     SelfInteract:
@@ -697,44 +703,44 @@ checks:
         dont-alert-until: 1
         alert-cooldown-ms: 0
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6bCombat&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373Combat&8 &7ping: %ping%ms&8)'
 
     # Hitting right after a move no client can make in one packet: one-shot
     # mace hits (MaceKill, MaceDMG) and teleport aura. The hit is cancelled.
     TeleportHit:
         enabled: true
         punishable: true
-        max-violations: 3
+        max-violations: 6
         dont-alert-until: 1
         alert-cooldown-ms: 1000
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # Hitting the instant the crosshair reaches a target, every time.
     TriggerBot:
         enabled: true
-        punishable: true
+        punishable: false
         max-violations: 6
         alert-interval: 1
         dont-alert-until: 2
         alert-cooldown-ms: 1500
         minimum-tps: 14.0
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6bCombat&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373Combat&8 &7ping: %ping%ms&8)'
 
     # ── Aim ───────────────────────────────────────────────────────────────────
 
     # Aim not matching the mouse sensitivity. Currently never flags.
     AimA:
         enabled: true
-        punishable: true
+        punishable: false
         max-violations: 8
         alert-interval: 1
         dont-alert-until: 2
         alert-cooldown-ms: 1500
         minimum-tps: 14.0
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6bCombat&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373Combat&8 &7ping: %ping%ms&8)'
 
     # Sending the same look direction twice.
     AimDuplicateLook:
@@ -742,7 +748,7 @@ checks:
         punishable: false
         max-violations: 20
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # Large instant yaw snaps.
     AimModulo360:
@@ -750,7 +756,7 @@ checks:
         punishable: false
         max-violations: 20
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # Not active. Baritone got around it long ago and it flags cinematic
     # camera, so it isn't registered; changing this block does nothing.
@@ -759,7 +765,7 @@ checks:
         punishable: false
         max-violations: 20
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # ── Placing blocks ────────────────────────────────────────────────────────
 
@@ -773,7 +779,7 @@ checks:
         alert-cooldown-ms: 1500
         minimum-tps: 19.5
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6bScaffold&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373Scaffold&8 &7ping: %ping%ms&8)'
 
     # Repeating the exact same turn while placing.
     DuplicateRotPlace:
@@ -781,7 +787,7 @@ checks:
         punishable: false
         max-violations: 20
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # Impossible click position on a block.
     FabricatedPlace:
@@ -789,7 +795,7 @@ checks:
         punishable: false
         max-violations: 20
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # Placing too far away.
     FarPlace:
@@ -797,19 +803,19 @@ checks:
         punishable: false
         max-violations: 20
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # Placing blocks too fast.
     FastPlace:
         enabled: true
         punishable: true
-        max-violations: 8
+        max-violations: 12
         alert-interval: 1
         dont-alert-until: 3
         alert-cooldown-ms: 1500
         minimum-tps: 14.0
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6bScaffold&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373Scaffold&8 &7ping: %ping%ms&8)'
 
     # Placing against a block the server doesn't have (ghost block abuse).
     GhostBlock:
@@ -817,7 +823,7 @@ checks:
         punishable: false
         max-violations: 15
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # Invalid click position.
     InvalidPlaceA:
@@ -825,7 +831,7 @@ checks:
         punishable: false
         max-violations: 20
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # Invalid block face.
     InvalidPlaceB:
@@ -833,7 +839,7 @@ checks:
         punishable: false
         max-violations: 20
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # Several blocks in one tick.
     MultiPlace:
@@ -841,7 +847,7 @@ checks:
         punishable: false
         max-violations: 20
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # Placing against a face the player can't see.
     PositionPlace:
@@ -849,7 +855,7 @@ checks:
         punishable: false
         max-violations: 20
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # Placing a block without looking at it. Lenient: players on old
     # versions turn very fast.
@@ -862,31 +868,31 @@ checks:
         alert-cooldown-ms: 2000
         minimum-tps: 14.0
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6bScaffold&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373Scaffold&8 &7ping: %ping%ms&8)'
 
     # Building a staircase downwards automatically.
     ScaffoldGoDown:
         enabled: true
         punishable: true
-        max-violations: 5
+        max-violations: 10
         alert-interval: 1
         dont-alert-until: 2
         alert-cooldown-ms: 1000
         minimum-tps: 14.0
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6bScaffold&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373Scaffold&8 &7ping: %ping%ms&8)'
 
     # Pillaring up faster than vanilla allows.
     Tower:
         enabled: true
         punishable: true
-        max-violations: 5
+        max-violations: 10
         alert-interval: 1
         dont-alert-until: 2
         alert-cooldown-ms: 1000
         minimum-tps: 14.0
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6bScaffold&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373Scaffold&8 &7ping: %ping%ms&8)'
 
     # ── Breaking blocks ───────────────────────────────────────────────────────
 
@@ -896,19 +902,19 @@ checks:
         punishable: false
         max-violations: 20
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # Switching to the right tool the moment mining starts, every time.
     AutoTool:
         enabled: true
-        punishable: true
+        punishable: false
         max-violations: 5
         alert-interval: 1
         dont-alert-until: 3
         alert-cooldown-ms: 1000
         minimum-tps: 14.0
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6bMining&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373Mining&8 &7ping: %ping%ms&8)'
 
     # Breaking too far away.
     FarBreak:
@@ -916,20 +922,20 @@ checks:
         punishable: false
         max-violations: 20
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # Breaking blocks faster than the tool allows.
     FastBreak:
         enabled: true
         punishable: true
-        max-violations: 8
+        max-violations: 12
         alert-interval: 1
         dont-alert-until: 3
         alert-cooldown-ms: 1500
         # FastBreak times in real milliseconds, so even small TPS drops throw it off.
         minimum-tps: 19.5
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6bMining&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373Mining&8 &7ping: %ping%ms&8)'
 
     # Invalid block face.
     InvalidBreak:
@@ -937,7 +943,7 @@ checks:
         punishable: false
         max-violations: 20
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # Breaking several different blocks in one tick.
     MultiBreak:
@@ -945,7 +951,7 @@ checks:
         punishable: false
         max-violations: 20
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # Breaking without swinging.
     NoSwingBreak:
@@ -953,43 +959,43 @@ checks:
         punishable: false
         max-violations: 20
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # Starting to break several blocks at once, or breaking too many.
     NukerA:
         enabled: true
         punishable: true
-        max-violations: 5
-        alert-interval: 1
-        dont-alert-until: 1
-        alert-cooldown-ms: 1000
-        minimum-tps: 14.0
-        punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6bMining&8 &7ping: %ping%ms&8)'
-
-    # Breaking blocks all around the player at once.
-    NukerB:
-        enabled: true
-        punishable: true
-        max-violations: 5
+        max-violations: 10
         alert-interval: 1
         dont-alert-until: 2
         alert-cooldown-ms: 1000
         minimum-tps: 14.0
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6bMining&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373Mining&8 &7ping: %ping%ms&8)'
+
+    # Breaking blocks all around the player at once.
+    NukerB:
+        enabled: true
+        punishable: true
+        max-violations: 10
+        alert-interval: 1
+        dont-alert-until: 2
+        alert-cooldown-ms: 1000
+        minimum-tps: 14.0
+        punishment-commands:
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373Mining&8 &7ping: %ping%ms&8)'
 
     # Breaking blocks instantly by sending start and finish together.
     PacketMine:
         enabled: true
         punishable: true
-        max-violations: 3
+        max-violations: 8
         alert-interval: 1
         dont-alert-until: 1
         alert-cooldown-ms: 1000
         minimum-tps: 14.0
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6bMining&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373Mining&8 &7ping: %ping%ms&8)'
 
     # Breaking a face that can't be seen from the player's eyes.
     PositionBreakA:
@@ -997,7 +1003,7 @@ checks:
         punishable: false
         max-violations: 20
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # Cancelling a break with an invalid face.
     PositionBreakB:
@@ -1005,7 +1011,7 @@ checks:
         punishable: false
         max-violations: 20
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # Breaking without looking at the block.
     RotationBreak:
@@ -1013,19 +1019,19 @@ checks:
         punishable: false
         max-violations: 20
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # Breaking many different blocks per second.
     VeinMiner:
         enabled: true
         punishable: true
-        max-violations: 5
+        max-violations: 10
         alert-interval: 1
         dont-alert-until: 2
         alert-cooldown-ms: 1500
         minimum-tps: 14.0
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6bMining&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373Mining&8 &7ping: %ping%ms&8)'
 
     # Break progress for a different block than the one being mined.
     WrongBreak:
@@ -1033,7 +1039,7 @@ checks:
         punishable: false
         max-violations: 20
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # ── Player and inventory ──────────────────────────────────────────────────
 
@@ -1041,49 +1047,49 @@ checks:
     AutoArmor:
         enabled: true
         punishable: true
-        max-violations: 5
+        max-violations: 10
         alert-interval: 1
         dont-alert-until: 2
         alert-cooldown-ms: 1500
         minimum-tps: 14.0
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6bPlayer&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373Player&8 &7ping: %ping%ms&8)'
 
     # Eating the moment the hunger bar drops, over and over.
     AutoEat:
         enabled: true
-        punishable: true
+        punishable: false
         max-violations: 6
         alert-interval: 1
         dont-alert-until: 2
         alert-cooldown-ms: 1500
         minimum-tps: 14.0
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6bPlayer&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373Player&8 &7ping: %ping%ms&8)'
 
     # Reeling in the moment a fish bites.
     AutoFish:
         enabled: true
-        punishable: true
+        punishable: false
         max-violations: 4
         alert-interval: 1
         dont-alert-until: 2
         alert-cooldown-ms: 2000
         minimum-tps: 14.0
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6bPlayer&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373Player&8 &7ping: %ping%ms&8)'
 
     # Respawning faster than vanilla allows.
     AutoRespawn:
         enabled: true
-        punishable: true
+        punishable: false
         max-violations: 3
         alert-interval: 1
         dont-alert-until: 1
         alert-cooldown-ms: 2000
         minimum-tps: 14.0
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6bPlayer&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373Player&8 &7ping: %ping%ms&8)'
 
     # Emptying containers faster than a person can. Off by default: sorting
     # mods and fast looting trip it.
@@ -1096,7 +1102,7 @@ checks:
         alert-cooldown-ms: 1000
         minimum-tps: 14.0
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6bPlayer&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373Player&8 &7ping: %ping%ms&8)'
 
     # Using an item the server doesn't see in the player's hand.
     GhostItem:
@@ -1104,7 +1110,7 @@ checks:
         punishable: false
         max-violations: 15
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # Walking with a container open. Only sets the player back, no kick.
     InventoryWalk:
@@ -1125,7 +1131,7 @@ checks:
         punishable: false
         max-violations: 20
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # Started gliding without jumping.
     ElytraB:
@@ -1133,7 +1139,7 @@ checks:
         punishable: false
         max-violations: 20
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # Started gliding too frequently.
     ElytraC:
@@ -1141,7 +1147,7 @@ checks:
         punishable: false
         max-violations: 20
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # Started gliding without an elytra.
     ElytraD:
@@ -1149,7 +1155,7 @@ checks:
         punishable: false
         max-violations: 20
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # Started gliding while flying.
     ElytraE:
@@ -1157,7 +1163,7 @@ checks:
         punishable: false
         max-violations: 20
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # Started gliding while on ground.
     ElytraF:
@@ -1165,7 +1171,7 @@ checks:
         punishable: false
         max-violations: 20
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # Started gliding with levitation.
     ElytraG:
@@ -1173,7 +1179,7 @@ checks:
         punishable: false
         max-violations: 20
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # Started gliding in vehicle.
     ElytraH:
@@ -1181,7 +1187,7 @@ checks:
         punishable: false
         max-violations: 20
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # Started gliding in water.
     ElytraI:
@@ -1189,19 +1195,19 @@ checks:
         punishable: false
         max-violations: 20
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # Rocket boosts timed like a machine while gliding.
     FireworkBoost:
         enabled: true
-        punishable: true
+        punishable: false
         max-violations: 6
         alert-interval: 1
         dont-alert-until: 2
         alert-cooldown-ms: 2000
         minimum-tps: 14.0
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6bMovement&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373Movement&8 &7ping: %ping%ms&8)'
 
     # ── Vehicles ──────────────────────────────────────────────────────────────
 
@@ -1209,50 +1215,50 @@ checks:
     BoatClip:
         enabled: true
         punishable: true
-        max-violations: 4
+        max-violations: 10
         alert-interval: 1
         dont-alert-until: 1
         alert-cooldown-ms: 1500
         minimum-tps: 14.0
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6bMovement&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373Movement&8 &7ping: %ping%ms&8)'
 
     # A boat climbing through the air.
     BoatFly:
         enabled: true
         punishable: true
-        max-violations: 5
+        max-violations: 10
         alert-interval: 1
-        dont-alert-until: 1
+        dont-alert-until: 2
         alert-cooldown-ms: 1500
         minimum-tps: 14.0
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6bMovement&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373Movement&8 &7ping: %ping%ms&8)'
 
     # A ridden mob climbing through the air. Happy ghasts are left alone.
     EntityFly:
         enabled: true
         punishable: true
-        max-violations: 5
+        max-violations: 10
         alert-interval: 1
-        dont-alert-until: 1
+        dont-alert-until: 2
         alert-cooldown-ms: 1500
         minimum-tps: 14.0
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6bMovement&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373Movement&8 &7ping: %ping%ms&8)'
 
     # A boat or mount going faster than vanilla. The limit depends on the
     # ground, so ice highways are fine.
     EntitySpeed:
         enabled: true
         punishable: true
-        max-violations: 5
+        max-violations: 10
         alert-interval: 1
         dont-alert-until: 2
         alert-cooldown-ms: 1500
         minimum-tps: 14.0
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6bMovement&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373Movement&8 &7ping: %ping%ms&8)'
 
     # Impossible input values.
     VehicleA:
@@ -1260,7 +1266,7 @@ checks:
         punishable: false
         max-violations: 20
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # Claimed to be in a vehicle while not in a vehicle.
     VehicleB:
@@ -1268,7 +1274,7 @@ checks:
         punishable: false
         max-violations: 20
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # Vehicle movement not matching the predicted controls.
     VehicleC:
@@ -1276,7 +1282,7 @@ checks:
         punishable: false
         max-violations: 20
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # Jumped in a vehicle that cannot jump.
     VehicleD:
@@ -1284,7 +1290,7 @@ checks:
         punishable: false
         max-violations: 20
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # Sent boat paddle states while not in a boat.
     VehicleE:
@@ -1292,7 +1298,7 @@ checks:
         punishable: false
         max-violations: 20
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # Sent incorrect boat paddle states.
     VehicleF:
@@ -1300,7 +1306,7 @@ checks:
         punishable: false
         max-violations: 20
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # ── Sprint ────────────────────────────────────────────────────────────────
     # Beta. They react to a single odd tick, so they stay quiet until a few
@@ -1315,7 +1321,7 @@ checks:
         minimum-tps: 15.0
         max-violations: 20
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # Sprinting while sneaking or crawling.
     SprintB:
@@ -1326,7 +1332,7 @@ checks:
         minimum-tps: 15.0
         max-violations: 20
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # Sprinting while using an item.
     SprintC:
@@ -1337,7 +1343,7 @@ checks:
         minimum-tps: 15.0
         max-violations: 20
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # Started sprinting while having blindness.
     SprintD:
@@ -1348,7 +1354,7 @@ checks:
         minimum-tps: 15.0
         max-violations: 20
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # Sprinting while colliding with a wall.
     SprintE:
@@ -1359,7 +1365,7 @@ checks:
         minimum-tps: 15.0
         max-violations: 20
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # Sprinting while gliding.
     SprintF:
@@ -1370,7 +1376,7 @@ checks:
         minimum-tps: 15.0
         max-violations: 20
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # Sprinting while in water.
     SprintG:
@@ -1381,7 +1387,7 @@ checks:
         minimum-tps: 15.0
         max-violations: 20
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # ── Doing two things at once ──────────────────────────────────────────────
     # Beta, same as the Sprint checks.
@@ -1395,7 +1401,7 @@ checks:
         minimum-tps: 15.0
         max-violations: 20
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # Breaking blocks while using an item.
     MultiActionsB:
@@ -1406,7 +1412,7 @@ checks:
         minimum-tps: 15.0
         max-violations: 20
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # Clicked in inventory while moving.
     MultiActionsC:
@@ -1417,7 +1423,7 @@ checks:
         minimum-tps: 15.0
         max-violations: 20
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # Closed inventory while moving.
     MultiActionsD:
@@ -1428,7 +1434,7 @@ checks:
         minimum-tps: 15.0
         max-violations: 20
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # Swinging while using an item.
     MultiActionsE:
@@ -1439,7 +1445,7 @@ checks:
         minimum-tps: 15.0
         max-violations: 20
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # Interacting with a block and an entity in the same tick.
     MultiActionsF:
@@ -1450,7 +1456,7 @@ checks:
         minimum-tps: 15.0
         max-violations: 20
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # Attacking or using items while rowing a boat.
     MultiActionsG:
@@ -1461,7 +1467,7 @@ checks:
         minimum-tps: 15.0
         max-violations: 20
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # ── Packet order ──────────────────────────────────────────────────────────
     # Vanilla sends its packets in a fixed order each tick; clients that fake
@@ -1475,7 +1481,7 @@ checks:
         dont-alert-until: 3
         alert-cooldown-ms: 2000
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # Did not swing for attack.
     PacketOrderB:
@@ -1485,7 +1491,7 @@ checks:
         dont-alert-until: 2
         alert-cooldown-ms: 2000
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # Sent INTERACT and INTERACT_AT entity packets in the wrong order.
     PacketOrderC:
@@ -1495,7 +1501,7 @@ checks:
         dont-alert-until: 2
         alert-cooldown-ms: 2000
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # Sent offhand entity interaction before the matching mainhand interaction.
     PacketOrderD:
@@ -1505,7 +1511,7 @@ checks:
         dont-alert-until: 3
         alert-cooldown-ms: 2000
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # Changed held item slot during another conflicting action.
     PacketOrderE:
@@ -1515,7 +1521,7 @@ checks:
         dont-alert-until: 3
         alert-cooldown-ms: 2000
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # Sent action packets after sneak or sprint input in an invalid order.
     PacketOrderF:
@@ -1525,7 +1531,7 @@ checks:
         dont-alert-until: 3
         alert-cooldown-ms: 2000
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # Managed hotbar or inventory while performing another conflicting action.
     PacketOrderG:
@@ -1535,7 +1541,7 @@ checks:
         dont-alert-until: 3
         alert-cooldown-ms: 2000
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # Sent sprinting and sneaking state changes in an invalid packet order.
     PacketOrderH:
@@ -1545,7 +1551,7 @@ checks:
         dont-alert-until: 3
         alert-cooldown-ms: 2000
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # Sent combat, use, release, or digging packets in an invalid tick order.
     PacketOrderI:
@@ -1555,7 +1561,7 @@ checks:
         dont-alert-until: 3
         alert-cooldown-ms: 2000
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # Sent use item after attacking without the expected interaction packet.
     PacketOrderJ:
@@ -1565,7 +1571,7 @@ checks:
         dont-alert-until: 3
         alert-cooldown-ms: 2000
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # Opened, clicked, or closed inventory in the wrong packet order.
     PacketOrderK:
@@ -1575,7 +1581,7 @@ checks:
         dont-alert-until: 3
         alert-cooldown-ms: 2000
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # Sent drop, inventory open, or offhand swap packets in an invalid order.
     PacketOrderL:
@@ -1585,7 +1591,7 @@ checks:
         dont-alert-until: 3
         alert-cooldown-ms: 2000
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # Sent use item and entity interaction packets in an invalid order.
     PacketOrderM:
@@ -1595,7 +1601,7 @@ checks:
         dont-alert-until: 3
         alert-cooldown-ms: 2000
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # Sent use item and block place packets in an invalid order.
     PacketOrderN:
@@ -1605,7 +1611,7 @@ checks:
         dont-alert-until: 3
         alert-cooldown-ms: 2000
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # Sent packets after movement before the expected client tick end.
     PacketOrderO:
@@ -1615,7 +1621,7 @@ checks:
         dont-alert-until: 3
         alert-cooldown-ms: 2000
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # Sent keepalive and transaction packets out of order.
     PacketOrderP:
@@ -1625,7 +1631,7 @@ checks:
         dont-alert-until: 3
         alert-cooldown-ms: 2000
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # ── Bad packets ───────────────────────────────────────────────────────────
     # Packets a normal client never sends. They never pause for low TPS.
@@ -1640,7 +1646,7 @@ checks:
         dont-alert-until: 1
         alert-cooldown-ms: 0
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6bPackets&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373Packets&8 &7ping: %ping%ms&8)'
 
     # Ignored set rotation packet.
     BadPacketsB:
@@ -1652,7 +1658,7 @@ checks:
         dont-alert-until: 1
         alert-cooldown-ms: 0
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6bPackets&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373Packets&8 &7ping: %ping%ms&8)'
 
     # Interacted with self.
     BadPacketsC:
@@ -1661,7 +1667,7 @@ checks:
         max-violations: 20
         minimum-tps: 0.0
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # Impossible pitch.
     BadPacketsD:
@@ -1670,7 +1676,7 @@ checks:
         max-violations: 20
         minimum-tps: 0.0
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # Too many movement packets without moving.
     BadPacketsE:
@@ -1679,7 +1685,7 @@ checks:
         max-violations: 20
         minimum-tps: 0.0
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # Sent duplicate sprinting status.
     BadPacketsF:
@@ -1688,7 +1694,7 @@ checks:
         max-violations: 20
         minimum-tps: 0.0
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # Sent duplicate sneaking status.
     BadPacketsG:
@@ -1697,7 +1703,7 @@ checks:
         max-violations: 20
         minimum-tps: 0.0
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # Sent unexpected sequence id.
     BadPacketsH:
@@ -1706,7 +1712,7 @@ checks:
         max-violations: 20
         minimum-tps: 0.0
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # Claimed to be flying while unable to fly.
     BadPacketsI:
@@ -1715,7 +1721,7 @@ checks:
         max-violations: 20
         minimum-tps: 0.0
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # Rotation in use item packet did not match tick rotation.
     BadPacketsJ:
@@ -1724,7 +1730,7 @@ checks:
         max-violations: 20
         minimum-tps: 0.0
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # Sent spectate packets while not in spectator mode.
     BadPacketsK:
@@ -1733,7 +1739,7 @@ checks:
         max-violations: 20
         minimum-tps: 0.0
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # Sent impossible dig packet.
     BadPacketsL:
@@ -1742,7 +1748,7 @@ checks:
         max-violations: 20
         minimum-tps: 0.0
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # Tried to respawn while alive.
     BadPacketsM:
@@ -1751,7 +1757,7 @@ checks:
         max-violations: 20
         minimum-tps: 0.0
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # Ignoring a server teleport.
     BadPacketsN:
@@ -1760,7 +1766,7 @@ checks:
         max-violations: 20
         minimum-tps: 0.0
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # Keep-alive reply the server never asked for.
     BadPacketsO:
@@ -1769,7 +1775,7 @@ checks:
         max-violations: 20
         minimum-tps: 0.0
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # Invalid click packets.
     BadPacketsP:
@@ -1778,7 +1784,7 @@ checks:
         max-violations: 20
         minimum-tps: 0.0
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # Invalid horse jump.
     BadPacketsQ:
@@ -1787,7 +1793,7 @@ checks:
         max-violations: 20
         minimum-tps: 0.0
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # Stopped sending positions while still answering transactions.
     BadPacketsR:
@@ -1796,7 +1802,7 @@ checks:
         max-violations: 20
         minimum-tps: 0.0
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # Window confirmation marked as not accepted.
     BadPacketsS:
@@ -1805,7 +1811,7 @@ checks:
         max-violations: 20
         minimum-tps: 0.0
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # Invalid entity interaction.
     BadPacketsT:
@@ -1814,7 +1820,7 @@ checks:
         max-violations: 20
         minimum-tps: 0.0
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # Sent impossible use item packet.
     BadPacketsU:
@@ -1823,7 +1829,7 @@ checks:
         max-violations: 20
         minimum-tps: 0.0
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # Did not move far enough.
     BadPacketsV:
@@ -1832,7 +1838,7 @@ checks:
         max-violations: 20
         minimum-tps: 0.0
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # Interacted with non-existent entity.
     BadPacketsW:
@@ -1841,7 +1847,7 @@ checks:
         max-violations: 20
         minimum-tps: 0.0
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # Duplicate sneak or sprint input before the next move.
     BadPacketsX:
@@ -1850,7 +1856,7 @@ checks:
         max-violations: 20
         minimum-tps: 0.0
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # Sent out of bounds slot id.
     BadPacketsY:
@@ -1859,7 +1865,7 @@ checks:
         max-violations: 20
         minimum-tps: 0.0
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # Duplicate input packets in one tick.
     BadPacketsZ:
@@ -1868,7 +1874,7 @@ checks:
         max-violations: 20
         minimum-tps: 0.0
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # ── Crash and lag packets ─────────────────────────────────────────────────
     # Packets used to crash or lag the server. They never pause for low TPS.
@@ -1880,7 +1886,7 @@ checks:
         max-violations: 20
         minimum-tps: 0.0
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # Sent creative mode inventory click packets while not in creative mode.
     CrashB:
@@ -1889,7 +1895,7 @@ checks:
         max-violations: 20
         minimum-tps: 0.0
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # Sent non-finite position or rotation.
     CrashC:
@@ -1898,7 +1904,7 @@ checks:
         max-violations: 20
         minimum-tps: 0.0
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # Clicking slots in lectern window.
     CrashD:
@@ -1907,7 +1913,7 @@ checks:
         max-violations: 20
         minimum-tps: 0.0
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # View distance below the minimum.
     CrashE:
@@ -1916,7 +1922,7 @@ checks:
         max-violations: 20
         minimum-tps: 0.0
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # Inventory click with an invalid button or slot.
     CrashF:
@@ -1925,7 +1931,7 @@ checks:
         max-violations: 20
         minimum-tps: 0.0
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # Sent negative sequence id.
     CrashG:
@@ -1934,7 +1940,7 @@ checks:
         max-violations: 20
         minimum-tps: 0.0
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # Tab-complete request that is too long.
     CrashH:
@@ -1943,7 +1949,7 @@ checks:
         max-violations: 20
         minimum-tps: 0.0
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # Bundle selection with a negative slot.
     CrashI:
@@ -1952,7 +1958,7 @@ checks:
         max-violations: 20
         minimum-tps: 0.0
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # ── Exploits ──────────────────────────────────────────────────────────────
 
@@ -1963,7 +1969,7 @@ checks:
         max-violations: 20
         minimum-tps: 0.0
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # Invalid book edit.
     ExploitB:
@@ -1972,7 +1978,7 @@ checks:
         max-violations: 20
         minimum-tps: 0.0
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # ── Chat ──────────────────────────────────────────────────────────────────
 
@@ -1982,7 +1988,7 @@ checks:
         punishable: false
         max-violations: 20
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # Invalid chat message.
     ChatB:
@@ -1991,7 +1997,7 @@ checks:
         max-violations: 20
         minimum-tps: 0.0
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # Moving while chatting.
     ChatC:
@@ -1999,7 +2005,7 @@ checks:
         punishable: false
         max-violations: 20
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # Chatting with chat hidden.
     ChatD:
@@ -2007,7 +2013,7 @@ checks:
         punishable: false
         max-violations: 20
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # ── Other ─────────────────────────────────────────────────────────────────
 
@@ -2017,7 +2023,7 @@ checks:
         punishable: false
         max-violations: 20
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # Impossible resource pack status.
     ResourcePackState:
@@ -2025,7 +2031,7 @@ checks:
         punishable: false
         max-violations: 20
         punishment-commands:
-            - 'kick %player% &#c19a6bᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#c19a6b%check%&8 &7ping: %ping%ms&8)'
+            - 'kick %player% &#d4a373ᴀᴄ &8» &fᴄʜᴇᴀᴛɪɴɢ ᴅᴇᴛᴇᴄᴛᴇᴅ &8(&#d4a373%check%&8 &7ping: %ping%ms&8)'
 
     # Skipped transaction replies. Usually packet loss, so alert only.
     TransactionOrder:
