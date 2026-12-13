@@ -69,9 +69,13 @@ public class PacketEntityCamel extends PacketEntityHorse implements DashableEnti
         }
 
         final double multiplier = (double) (22.2222F * this.getJumpPower()) * this.getAttributeValue(Attributes.MOVEMENT_SPEED) * (double) BlockProperties.getBlockSpeedFactor(player, player.mainSupportingBlockData, new Vector3d(player.lastX, player.lastY, player.lastZ));
-        Vector3dm jumpVelocity = ReachUtils.getLook(player, player.yaw, player.pitch)
-                .multiply(1.0, 0.0, 1.0)
-                .normalize()
+        Vector3dm horizontalLook = ReachUtils.getLook(player, player.yaw, player.pitch).multiply(1.0, 0.0, 1.0);
+        if (horizontalLook.lengthSquared() >= 1.0E-8) {
+            horizontalLook.normalize();
+        } else {
+            horizontalLook.zero();
+        }
+        Vector3dm jumpVelocity = horizontalLook
                 .multiply(multiplier)
                 .add(0, (double) (1.4285F * this.getJumpPower()) * jumpYVelocity, 0);
 

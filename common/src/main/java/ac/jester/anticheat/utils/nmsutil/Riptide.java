@@ -32,7 +32,9 @@ public class Riptide {
         float x = -player.trigHandler.sin(yaw) * pitchCos;
         float y = -player.trigHandler.sin(pitch);
         float z = player.trigHandler.cos(yaw) * pitchCos;
-        float multiplier = (3f * ((1f + riptideLevel) / 4f)) / ((float) Math.sqrt(x * x + y * y + z * z));
+        float length = (float) Math.sqrt(x * x + y * y + z * z);
+        if (length == 0) return new Vector3dm();
+        float multiplier = (3f * ((1f + riptideLevel) / 4f)) / length;
 
         return new Vector3dm(x * multiplier, player.verticalCollision ? 0 : y * multiplier, z * multiplier);
     }
