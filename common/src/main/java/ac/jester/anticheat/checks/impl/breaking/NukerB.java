@@ -4,6 +4,7 @@ import ac.grim.grimac.api.config.ConfigManager;
 import ac.jester.anticheat.checks.Check;
 import ac.jester.anticheat.checks.CheckData;
 import ac.jester.anticheat.checks.type.BlockBreakCheck;
+import ac.jester.anticheat.hooks.ExemptionProvider;
 import ac.jester.anticheat.player.GrimPlayer;
 import ac.jester.anticheat.utils.anticheat.update.BlockBreak;
 import com.github.retrooper.packetevents.protocol.player.DiggingAction;
@@ -38,7 +39,8 @@ public final class NukerB extends Check implements BlockBreakCheck {
     @Override
     public void onBlockBreak(BlockBreak blockBreak) {
         if (blockBreak.action != DiggingAction.FINISHED_DIGGING) return;
-        if (!player.isTickingReliablyFor(3)) return;
+        if (!player.isTickingReliablyFor(3) || player.getTransactionPing() > 400) return;
+        if (ExemptionProvider.safe().hasRecentCustomBlockBreak(player)) return;
 
         long now = System.currentTimeMillis();
         Vector3i pos = blockBreak.position;

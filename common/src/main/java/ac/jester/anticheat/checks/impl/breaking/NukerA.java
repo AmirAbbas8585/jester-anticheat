@@ -4,11 +4,13 @@ import ac.grim.grimac.api.config.ConfigManager;
 import ac.jester.anticheat.checks.Check;
 import ac.jester.anticheat.checks.CheckData;
 import ac.jester.anticheat.checks.type.PacketCheck;
+import ac.jester.anticheat.hooks.ExemptionProvider;
 import ac.jester.anticheat.player.GrimPlayer;
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
 import com.github.retrooper.packetevents.protocol.packettype.PacketTypeCommon;
 import com.github.retrooper.packetevents.protocol.player.DiggingAction;
+import com.github.retrooper.packetevents.protocol.player.GameMode;
 import com.github.retrooper.packetevents.util.Vector3i;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientPlayerDigging;
 
@@ -54,6 +56,7 @@ public final class NukerA extends Check implements PacketCheck {
         DiggingAction action = digging.getAction();
 
         if (action == DiggingAction.START_DIGGING) {
+            if (player.gamemode == GameMode.CREATIVE || player.gamemode == GameMode.SPECTATOR) return;
             Vector3i pos = digging.getBlockPosition();
             long posHash = ((long) pos.getX() & 0x3FFFFFF) | (((long) pos.getZ() & 0x3FFFFFF) << 26) | ((long) pos.getY() << 52);
             diggingPositionsThisTick.add(posHash);
@@ -63,6 +66,10 @@ public final class NukerA extends Check implements PacketCheck {
                 diggingPositionsThisTick.clear();
             }
         } else if (action == DiggingAction.FINISHED_DIGGING) {
+            if (player.gamemode == GameMode.CREATIVE || player.gamemode == GameMode.SPECTATOR) return;
+            if (!player.isTickingReliablyFor(3) || player.getTransactionPing() > 400) return;
+            if (ExemptionProvider.safe().hasRecentCustomBlockBreak(player)) return;
+
             long now = System.currentTimeMillis();
 
             Vector3i finishedPos = digging.getBlockPosition();
@@ -78,8 +85,6 @@ public final class NukerA extends Check implements PacketCheck {
             while (!finishedBreaks.isEmpty() && finishedBreaks.peekFirst() < cutoff) {
                 finishedBreaks.pollFirst();
             }
-
-            if (player.gamemode == com.github.retrooper.packetevents.protocol.player.GameMode.CREATIVE) return;
 
             if (finishedBreaks.size() > maxBreaksPerWindow) {
                 double rate = (double) finishedBreaks.size() / windowSeconds;
