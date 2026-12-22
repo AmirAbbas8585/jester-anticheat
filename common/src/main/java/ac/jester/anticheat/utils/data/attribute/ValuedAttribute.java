@@ -2,7 +2,6 @@ package ac.jester.anticheat.utils.data.attribute;
 
 import ac.jester.anticheat.player.GrimPlayer;
 import ac.jester.anticheat.utils.math.GrimMath;
-import com.github.retrooper.packetevents.protocol.attribute.Attribute;
 import com.github.retrooper.packetevents.protocol.player.ClientVersion;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerUpdateAttributes;
 
@@ -16,7 +15,6 @@ import static ac.jester.anticheat.utils.latency.CompensatedEntities.SPRINTING_MO
 public final class ValuedAttribute {
     private static final Function<Double, Double> DEFAULT_GET_REWRITE = Function.identity();
 
-    private final Attribute attribute;
     private final double min, max;
     private final double defaultValue;
     private WrapperPlayServerUpdateAttributes.Property lastProperty;
@@ -25,12 +23,11 @@ public final class ValuedAttribute {
     private BiFunction<Double, Double, Double> setRewriter;
     private Function<Double, Double> getRewriter;
 
-    private ValuedAttribute(Attribute attribute, double defaultValue, double min, double max) {
+    private ValuedAttribute(double defaultValue, double min, double max) {
         if (defaultValue < min || defaultValue > max) {
             throw new IllegalArgumentException("Default value must be between min and max!");
         }
 
-        this.attribute = attribute;
         this.defaultValue = defaultValue;
         this.value = defaultValue;
         this.min = min;
@@ -38,9 +35,8 @@ public final class ValuedAttribute {
         this.getRewriter = DEFAULT_GET_REWRITE;
     }
 
-    public static ValuedAttribute ranged(Attribute attribute, double defaultValue, double min,
-                                         double max) {
-        return new ValuedAttribute(attribute, defaultValue, min, max);
+    public static ValuedAttribute ranged(double defaultValue, double min, double max) {
+        return new ValuedAttribute(defaultValue, min, max);
     }
 
     public ValuedAttribute withSetRewriter(BiFunction<Double, Double, Double> rewriteFunction) {
@@ -61,10 +57,6 @@ public final class ValuedAttribute {
     public ValuedAttribute withGetRewriter(Function<Double, Double> getRewriteFunction) {
         this.getRewriter = getRewriteFunction;
         return this;
-    }
-
-    public Attribute attribute() {
-        return attribute;
     }
 
     public void reset() {

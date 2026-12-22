@@ -58,7 +58,7 @@ public class PacketEntity extends TypedPacketEntity {
     public boolean isDead = false;
     public boolean isBaby = false;
     public boolean hasGravity = true;
-    private final GrimPlayer player;
+    protected final GrimPlayer player;
     private EntityInterpolation interpolation;
     private Object2IntMap<PotionType> potionsMap = null;
     public boolean trackEntityEquipment = false;
@@ -88,20 +88,20 @@ public class PacketEntity extends TypedPacketEntity {
         this.interpolation = EntityInterpolations.create(player, this, new SimpleCollisionBox(pos.x, pos.y, pos.z, pos.x, pos.y, pos.z, false));
     }
 
-    protected void trackAttribute(ValuedAttribute valuedAttribute) {
-        if (attributeMap.containsKey(valuedAttribute.attribute())) {
+    protected void trackAttribute(Attribute attribute, ValuedAttribute valuedAttribute) {
+        if (attributeMap.containsKey(attribute)) {
             throw new IllegalArgumentException("Attribute already exists on entity!");
         }
-        attributeMap.put(valuedAttribute.attribute(), valuedAttribute);
+        attributeMap.put(attribute, valuedAttribute);
     }
 
     protected void initAttributes(GrimPlayer player) {
-        trackAttribute(ValuedAttribute.ranged(Attributes.SCALE, 1.0, 0.0625, 16)
+        trackAttribute(Attributes.SCALE, ValuedAttribute.ranged(1.0, 0.0625, 16)
                 .requiredVersion(player, ClientVersion.V_1_20_5)
                 .withGetRewriter(this::clampScale));
-        trackAttribute(ValuedAttribute.ranged(Attributes.STEP_HEIGHT, 0.6f, 0, 10)
+        trackAttribute(Attributes.STEP_HEIGHT, ValuedAttribute.ranged(0.6f, 0, 10)
                 .requiredVersion(player, ClientVersion.V_1_20_5));
-        trackAttribute(ValuedAttribute.ranged(Attributes.GRAVITY, 0.08, -1, 1)
+        trackAttribute(Attributes.GRAVITY, ValuedAttribute.ranged(0.08, -1, 1)
                 .requiredVersion(player, ClientVersion.V_1_20_5));
     }
 

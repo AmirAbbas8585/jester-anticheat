@@ -22,20 +22,15 @@ public class Check extends GrimProcessor implements AbstractCheck {
     protected @NotNull final GrimPlayer player;
 
     public double violations;
-    private double decay;
-    private double baseDecay;
+    private float decay;
     private boolean timeDecay;
-    private double setbackVL;
-    private double defaultSetbackVL;
-    private String defaultDescription;
+    private float setbackVL;
 
-    private String checkName;
-    private String configName;
-    private String alternativeName;
+    private final CheckData checkData;
+
     private String displayName;
     private String description;
 
-    private boolean experimental;
     private @Setter boolean isEnabled;
 
     private boolean exemptPermission;
@@ -46,23 +41,47 @@ public class Check extends GrimProcessor implements AbstractCheck {
     public Check(final @NotNull GrimPlayer player) {
         this.player = Objects.requireNonNull(player);
 
-        final CheckData checkData = this.getClass().getAnnotation(CheckData.class);
+        this.checkData = this.getClass().getAnnotation(CheckData.class);
         if (checkData != null) {
-            this.checkName = checkData.name();
-            this.configName = checkData.configName();
-            if (this.configName.equals("DEFAULT")) this.configName = this.checkName;
-            this.decay = checkData.decay();
-            this.baseDecay = this.decay;
-            this.defaultSetbackVL = checkData.setback();
-            this.setbackVL = this.defaultSetbackVL;
-            this.alternativeName = checkData.alternativeName();
-            this.experimental = checkData.experimental();
-            this.defaultDescription = checkData.description();
-            this.description = this.defaultDescription;
-            this.displayName = this.checkName;
+            this.decay = (float) checkData.decay();
+            this.setbackVL = (float) checkData.setback();
+            this.description = checkData.description();
+            this.displayName = checkData.name();
         }
 
         reload();
+    }
+
+    @Override
+    public final String getCheckName() {
+        return checkData != null ? checkData.name() : null;
+    }
+
+    @Override
+    public final String getConfigName() {
+        if (checkData == null) return null;
+        String cfg = checkData.configName();
+        return cfg.equals("DEFAULT") ? checkData.name() : cfg;
+    }
+
+    @Override
+    public final String getAlternativeName() {
+        return checkData != null ? checkData.alternativeName() : null;
+    }
+
+    @Override
+    public final boolean isExperimental() {
+        return checkData != null && checkData.experimental();
+    }
+
+    @Override
+    public double getDecay() {
+        return decay;
+    }
+
+    @Override
+    public double getSetbackVL() {
+        return setbackVL;
     }
 
     public boolean shouldModifyPackets() {
@@ -71,10 +90,11 @@ public class Check extends GrimProcessor implements AbstractCheck {
                 && !player.noModifyPacketPermission
                 && !noModifyPacketPermission
                 && !exemptPermission
-                && !ac.jester.anticheat.manager.BedrockPolicy.shouldSkip(player, configName);
+                && !ac.jester.anticheat.manager.BedrockPolicy.shouldSkip(player, getConfigName());
     }
 
     public final void updatePermissions() {
+        final String configName = getConfigName();
         if (configName == null || player.platformPlayer == null) return;
         final String id = configName.toLowerCase();
         exemptPermission = player.platformPlayer.hasPermission("jester.exempt." + id, false);
@@ -116,9 +136,10 @@ public class Check extends GrimProcessor implements AbstractCheck {
     }
 
     public final boolean flag(String verbose) {
-        if (player.disableGrim || (experimental && !player.isExperimentalChecks()) || exemptPermission)
+        if (player.disableGrim || (isExperimental() && !player.isExperimentalChecks()) || exemptPermission)
             return false;
 
+        final String configName = getConfigName();
         ac.jester.anticheat.manager.JesterCheckConfig.CheckSettings checkCfg = configName == null
                 ? null : ac.jester.anticheat.manager.JesterCheckConfig.get(configName);
         if (checkCfg != null && !checkCfg.enabled)
@@ -183,14 +204,18 @@ public class Check extends GrimProcessor implements AbstractCheck {
 
     @Override
     public final void reload(ConfigManager configuration) {
+        final String configName = getConfigName();
+        final double baseDecay = checkData != null ? checkData.decay() : 0.0;
+        final double defaultSetbackVL = checkData != null ? checkData.setback() : 0.0;
+        final String defaultDescription = checkData != null ? checkData.description() : null;
         double configured = configuration.getDoubleElse(configName + ".clear-per-second", Double.NaN);
         timeDecay = !Double.isNaN(configured);
-        decay = timeDecay ? configured : baseDecay;
-        setbackVL = configuration.getDoubleElse(configName + ".rubberband-at", defaultSetbackVL);
-        displayName = configuration.getStringElse(configName + ".displayname", checkName);
+        decay = (float) (timeDecay ? configured : baseDecay);
+        setbackVL = (float) configuration.getDoubleElse(configName + ".rubberband-at", defaultSetbackVL);
+        displayName = configuration.getStringElse(configName + ".displayname", getCheckName());
         description = configuration.getStringElse(configName + ".description", defaultDescription);
 
-        if (setbackVL == -1) setbackVL = Double.MAX_VALUE;
+        if (setbackVL == -1) setbackVL = Float.MAX_VALUE;
         onReload(configuration);
     }
 

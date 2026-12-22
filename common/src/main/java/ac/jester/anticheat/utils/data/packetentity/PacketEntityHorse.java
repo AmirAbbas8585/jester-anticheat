@@ -33,14 +33,14 @@ public class PacketEntityHorse extends PacketEntityTrackXRot implements Jumpable
         setAttribute(Attributes.STEP_HEIGHT, 1.0f);
 
         final boolean preAttribute = player.getClientVersion().isOlderThan(ClientVersion.V_1_20_5);
-        trackAttribute(ValuedAttribute.ranged(Attributes.JUMP_STRENGTH, 0.7, 0, preAttribute ? 2 : 32)
+        trackAttribute(Attributes.JUMP_STRENGTH, ValuedAttribute.ranged(0.7, 0, preAttribute ? 2 : 32)
                 .withSetRewriter((oldValue, newValue) -> {
                     if (preAttribute && PacketEvents.getAPI().getServerManager().getVersion().isNewerThanOrEquals(ServerVersion.V_1_20_5)) {
                         return oldValue;
                     }
                     return newValue;
                 }));
-        trackAttribute(ValuedAttribute.ranged(Attributes.MOVEMENT_SPEED, 0.225f, 0, 1024));
+        trackAttribute(Attributes.MOVEMENT_SPEED, ValuedAttribute.ranged(0.225f, 0, 1024));
 
         if (EntityTypes.isTypeInstanceOf(type, EntityTypes.CHESTED_HORSE)) {
             setAttribute(Attributes.JUMP_STRENGTH, 0.5);
