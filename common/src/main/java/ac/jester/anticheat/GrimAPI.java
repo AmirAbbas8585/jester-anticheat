@@ -14,6 +14,7 @@ import ac.jester.anticheat.manager.DiscordManager;
 import ac.jester.anticheat.manager.FreezeManager;
 import ac.jester.anticheat.manager.InitManager;
 import ac.jester.anticheat.manager.JesterCheckConfig;
+import ac.jester.anticheat.manager.ServerStall;
 import ac.jester.anticheat.manager.SpectateManager;
 import ac.jester.anticheat.manager.TickManager;
 import ac.jester.anticheat.manager.config.BaseConfigManager;
@@ -50,6 +51,7 @@ public final class GrimAPI {
     private final DiscordManager discordManager;
     private final PlayerDataManager playerDataManager;
     private final TickManager tickManager;
+    private final ServerStall serverStall;
     private final GrimExtensionManager extensionManager;
     private final EventBus eventBus;
     private final GrimExternalAPI externalAPI;
@@ -69,6 +71,7 @@ public final class GrimAPI {
         this.discordManager = new DiscordManager();
         this.playerDataManager = new PlayerDataManager();
         this.tickManager = new TickManager();
+        this.serverStall = new ServerStall();
         this.extensionManager = new GrimExtensionManager();
         this.eventBus = new OptimizedEventBus(extensionManager);
         this.externalAPI = new GrimExternalAPI(this);

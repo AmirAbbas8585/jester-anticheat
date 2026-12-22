@@ -1,6 +1,7 @@
 package ac.jester.anticheat.checks.impl.timer;
 
 import ac.grim.grimac.api.config.ConfigManager;
+import ac.jester.anticheat.GrimAPI;
 import ac.jester.anticheat.checks.CheckData;
 import ac.jester.anticheat.player.GrimPlayer;
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
@@ -37,8 +38,10 @@ public class PacketLimit extends Timer {
     @Override
     protected void limitFallBehind() {
         long playerClock = lastMovementPlayerClock;
-        if (limitAbuseOverPing != -1 && System.nanoTime() - playerClock > limitAbuseOverPing) {
-            playerClock = System.nanoTime() - limitAbuseOverPing;
+        long now = System.nanoTime();
+        if (limitAbuseOverPing != -1 && now - playerClock > limitAbuseOverPing
+                && !GrimAPI.INSTANCE.getServerStall().hasStalledSince(playerClock)) {
+            playerClock = now - limitAbuseOverPing;
         }
         timerBalanceRealTime = Math.max(timerBalanceRealTime, playerClock - clockDrift);
     }

@@ -47,6 +47,7 @@ public class InitManager {
                 .add(new PacketManager())
                 .add(new ViaBackwardsManager())
                 .add(new TickRunner())
+                .add(GrimAPI.INSTANCE.getServerStall())
                 .add(new CommandRegister(GrimAPI.INSTANCE.getCommandService()))
                 .add(new PacketLimiter())
                 .add(new ac.jester.anticheat.manager.init.start.ViolationDecayer())
@@ -62,6 +63,7 @@ public class InitManager {
 
         initializersOnStop = ImmutableList.<StoppableInitable>builder()
                 .add(new TerminatePacketEvents())
+                .add(GrimAPI.INSTANCE.getServerStall())
                 .addAll(extraStoppableInitables)
                 .build();
     }
