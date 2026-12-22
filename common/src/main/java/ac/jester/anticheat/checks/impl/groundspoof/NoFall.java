@@ -46,10 +46,8 @@ public class NoFall extends Check implements PacketCheck {
             WrapperPlayClientPlayerFlying wrapper = new WrapperPlayClientPlayerFlying(event);
             if (flipPlayerGroundStatus) {
                 flipPlayerGroundStatus = false;
-                if (shouldModifyPackets()) {
-                    wrapper.setOnGround(!wrapper.isOnGround());
-                    event.markForReEncode(true);
-                }
+                wrapper.setOnGround(!wrapper.isOnGround());
+                event.markForReEncode(true);
             }
         }
     }

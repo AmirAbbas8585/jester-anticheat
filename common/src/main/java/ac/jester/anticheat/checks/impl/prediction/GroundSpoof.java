@@ -31,8 +31,9 @@ public class GroundSpoof extends Check implements PostPredictionCheck {
 
         if (Materials.isBed(player.compensatedWorld.getBlockType(player.x, player.y - 0.1, player.z))) return;
 
-        if (player.clientClaimsLastOnGround != player.onGround) {
-            flagAndAlertWithSetback("claimed " + player.clientClaimsLastOnGround);
+        if (player.clientClaimsLastOnGround != player.onGround
+                && flagAndAlertWithSetback("claimed " + player.clientClaimsLastOnGround)
+                && shouldModifyPackets()) {
             player.checkManager.getNoFall().flipPlayerGroundStatus = true;
         }
     }

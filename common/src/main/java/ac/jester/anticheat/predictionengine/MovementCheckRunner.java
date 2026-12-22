@@ -15,6 +15,7 @@ import ac.jester.anticheat.predictionengine.movementtick.MovementTickerNautilus;
 import ac.jester.anticheat.predictionengine.movementtick.MovementTickerPig;
 import ac.jester.anticheat.predictionengine.movementtick.MovementTickerPlayer;
 import ac.jester.anticheat.predictionengine.movementtick.MovementTickerStrider;
+import ac.jester.anticheat.predictionengine.predictions.PredictionEngineElytra;
 import ac.jester.anticheat.predictionengine.predictions.PredictionEngineNormal;
 import ac.jester.anticheat.predictionengine.predictions.rideable.PredictionEngineBoat;
 import ac.jester.anticheat.predictionengine.predictions.rideable.PredictionEngineRideableUtils;
@@ -37,6 +38,7 @@ import ac.jester.anticheat.utils.math.VectorUtils;
 import ac.jester.anticheat.utils.nmsutil.BoundingBoxSize;
 import ac.jester.anticheat.utils.nmsutil.Collisions;
 import ac.jester.anticheat.utils.nmsutil.GetBoundingBox;
+import ac.jester.anticheat.utils.nmsutil.ReachUtils;
 import ac.jester.anticheat.utils.nmsutil.Riptide;
 import com.github.retrooper.packetevents.PacketEvents;
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
@@ -79,6 +81,18 @@ public class MovementCheckRunner extends Check implements PositionCheck {
             predictionNanos = (predictionNanos * 499 / 500d) + (length / 500d);
             longPredictionNanos = (longPredictionNanos * 19999 / 20000d) + (length / 20000d);
         }
+    }
+
+    private boolean movedLikeAGlide() {
+        Vector3dm start = player.clientVelocity;
+        Vector3dm step = PredictionEngineElytra.getElytraMovement(player, start.clone(),
+                ReachUtils.getLook(player, player.yaw, player.pitch))
+                .multiply(player.stuckSpeedMultiplier).multiply(0.99F, 0.98F, 0.99F);
+        final boolean isStepMovement = player.uncertaintyHandler.isStepMovement;
+        Vector3dm glided = Collisions.collide(player, step.getX(), step.getY(), step.getZ());
+        Vector3dm plain = Collisions.collide(player, start.getX(), start.getY(), start.getZ());
+        player.uncertaintyHandler.isStepMovement = isStepMovement;
+        return glided.distanceSquared(player.actualMovement) < 1e-8 && plain.distanceSquared(player.actualMovement) > 1e-8;
     }
 
     private void handleTeleport(PositionUpdate update) {
@@ -284,6 +298,16 @@ public class MovementCheckRunner extends Check implements PositionCheck {
         boolean oldGliding = player.isGliding;
         boolean oldSprinting = player.isSprinting;
         boolean oldSneaking = player.isSneaking;
+
+        final boolean glidingChangePending = !player.inVehicle()
+                && player.lastTransactionReceived.get() == player.packetStateData.glidingChangeTransaction;
+        final boolean fellBeforeGliding = glidingChangePending && player.isGliding && !player.wasGliding
+                && player.getClientVersion().isOlderThan(ClientVersion.V_1_15)
+                && !player.wasTouchingWater && !player.wasTouchingLava
+                && Math.abs(player.actualMovement.getY() - player.clientVelocity.getY()) < 1e-9;
+        final boolean glidedAfterStop = glidingChangePending && !player.isGliding && player.wasGliding && movedLikeAGlide();
+        if (fellBeforeGliding) player.isGliding = false;
+        if (glidedAfterStop) player.isGliding = true;
 
         if (player.inVehicle()) {
             player.isFlying = false;
@@ -513,6 +537,8 @@ public class MovementCheckRunner extends Check implements PositionCheck {
         player.lastSprintingForSpeed = player.isSprinting;
         player.wasFlying = player.isFlying;
         player.wasGliding = player.isGliding;
+        if (fellBeforeGliding) player.isGliding = true;
+        if (glidedAfterStop) player.isGliding = false;
         player.wasSwimming = player.isSwimming;
         player.wasSneaking = player.isSneaking;
         player.packetStateData.tryingToRiptide = false;

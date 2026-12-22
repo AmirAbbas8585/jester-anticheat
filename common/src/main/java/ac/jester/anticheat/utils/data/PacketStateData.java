@@ -14,6 +14,7 @@ public class PacketStateData {
     public long lastRiptide = 0;
     public boolean tryingToRiptide = false;
     public int slowedByUsingItemTransaction = Integer.MIN_VALUE;
+    public int glidingChangeTransaction = Integer.MIN_VALUE;
     public boolean receivedSteerVehicle = false;
     public boolean didLastLastMovementIncludePosition = false;
     public boolean didLastMovementIncludePosition = false;

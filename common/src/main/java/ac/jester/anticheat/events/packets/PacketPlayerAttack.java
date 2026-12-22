@@ -127,6 +127,8 @@ public class PacketPlayerAttack extends PacketListenerAbstract {
 
         if (EntityTypes.isTypeInstanceOf(entity.type, EntityTypes.ABSTRACT_HANGING)) return false;
 
+        if (entity.type == EntityTypes.INTERACTION) return false;
+
         return !entity.isLivingEntity || entity.type == EntityTypes.PLAYER
                 || entity.type == EntityTypes.ENDER_DRAGON && player.getClientVersion().isOlderThan(ClientVersion.V_1_21_2);
     }
