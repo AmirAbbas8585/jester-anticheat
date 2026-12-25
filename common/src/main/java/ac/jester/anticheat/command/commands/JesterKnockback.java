@@ -43,8 +43,15 @@ public class JesterKnockback implements BuildableCommand {
 
         float strength = context.getOrDefault("strength", 1.0f);
 
-        int entityId = PacketEvents.getAPI().getPlayerManager()
-                .getUser(target.getNative()).getEntityId();
+        var user = PacketEvents.getAPI().getPlayerManager().getUser(target.getNative());
+        if (user == null) {
+            sender.sendMessage(MessageUtil.miniMessage(
+                    MessageUtil.replacePlaceholders(sender,
+                            GrimAPI.INSTANCE.getConfigManager().getConfig()
+                                    .getStringElse("player-not-found", "%prefix% &cPlayer not found!"))));
+            return;
+        }
+        int entityId = user.getEntityId();
 
         GrimPlayer grimPlayer = GrimAPI.INSTANCE.getPlayerDataManager().getPlayer(target.getUniqueId());
         double yawRad = Math.toRadians(grimPlayer != null ? grimPlayer.yaw : 0f);

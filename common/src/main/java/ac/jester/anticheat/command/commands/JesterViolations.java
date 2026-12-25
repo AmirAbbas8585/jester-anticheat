@@ -52,7 +52,7 @@ public class JesterViolations implements BuildableCommand {
         List<Check> checks = grimPlayer.checkManager.allChecks.values().stream()
                 .filter(c -> c instanceof Check)
                 .map(c -> (Check) c)
-                .filter(c -> c.violations >= 0.1)
+                .filter(c -> c.getCheckName() != null && c.violations >= 0.1)
                 .sorted(Comparator.comparingDouble(Check::getViolations).reversed())
                 .toList();
 
