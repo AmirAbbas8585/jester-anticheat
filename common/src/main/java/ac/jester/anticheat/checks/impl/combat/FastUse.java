@@ -25,9 +25,9 @@ import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerEn
 public final class FastUse extends Check implements PacketCheck {
     private static final int STATUS_FINISHED_USING_ITEM = 9;
 
-    private long useStartMs = 0L;
-    private int expectedUseMs = 1600;
-    private boolean trackingUse = false;
+    private volatile long useStartMs = 0L;
+    private volatile int expectedUseMs = 1600;
+    private volatile boolean trackingUse = false;
     private int minUseMs = 1350;
     private int minConsecutive = 2;
     private int consecutiveFast = 0;
@@ -72,7 +72,8 @@ public final class FastUse extends Check implements PacketCheck {
 
         if (event.getPacketType() == PacketType.Play.Client.PLAYER_DIGGING) {
             WrapperPlayClientPlayerDigging dig = new WrapperPlayClientPlayerDigging(event);
-            if (dig.getAction() == DiggingAction.RELEASE_USE_ITEM) {
+            if (dig.getAction() == DiggingAction.RELEASE_USE_ITEM
+                    || dig.getAction() == DiggingAction.CANCEL_USE_ITEM) {
                 trackingUse = false;
             }
         }
@@ -80,6 +81,11 @@ public final class FastUse extends Check implements PacketCheck {
 
     @Override
     public void onPacketSend(PacketSendEvent event) {
+        if (event.getPacketType() == PacketType.Play.Server.RESPAWN
+                || event.getPacketType() == PacketType.Play.Server.JOIN_GAME) {
+            trackingUse = false;
+            return;
+        }
         if (event.getPacketType() != PacketType.Play.Server.ENTITY_STATUS) return;
         if (!trackingUse) return;
 

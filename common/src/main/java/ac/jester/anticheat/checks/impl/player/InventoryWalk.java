@@ -7,8 +7,11 @@ import ac.jester.anticheat.checks.type.PostPredictionCheck;
 import ac.jester.anticheat.hooks.ExemptionProvider;
 import ac.jester.anticheat.player.GrimPlayer;
 import ac.jester.anticheat.utils.anticheat.update.PredictionComplete;
+import com.github.retrooper.packetevents.protocol.player.GameMode;
+import com.github.retrooper.packetevents.protocol.world.states.defaulttags.BlockTags;
 import com.github.retrooper.packetevents.protocol.world.states.type.StateType;
-import com.github.retrooper.packetevents.protocol.world.states.type.StateTypes;
+
+import java.util.Collections;
 
 @CheckData(name = "InventoryWalk", configName = "InventoryWalk", setback = 0,
         description = "Moving while a container GUI is open")
@@ -30,7 +33,15 @@ public final class InventoryWalk extends Check implements PostPredictionCheck {
 
     @Override
     public void onPredictionComplete(final PredictionComplete predictionComplete) {
-        if (player.inventory.getOpenWindowID() == 0) {
+        if (player.inventory.getOpenWindowID() == 0
+                || player.gamemode == GameMode.CREATIVE
+                || player.gamemode == GameMode.SPECTATOR
+                || player.isFlying
+                || player.packetStateData.lastPacketWasTeleport
+                || player.wasTouchingWater
+                || player.wasTouchingLava
+                || Collections.max(player.uncertaintyHandler.pistonX) > 0
+                || Collections.max(player.uncertaintyHandler.pistonZ) > 0) {
             consecutiveMoving = 0;
             return;
         }
@@ -74,7 +85,6 @@ public final class InventoryWalk extends Check implements PostPredictionCheck {
 
     private boolean onIce() {
         StateType below = player.compensatedWorld.getBlock(player.x, player.y - 0.1, player.z).getType();
-        return below == StateTypes.ICE || below == StateTypes.PACKED_ICE
-                || below == StateTypes.BLUE_ICE || below == StateTypes.FROSTED_ICE;
+        return BlockTags.ICE.contains(below);
     }
 }

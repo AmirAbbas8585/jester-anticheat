@@ -9,8 +9,8 @@ import ac.jester.anticheat.utils.data.packetentity.PacketEntity;
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
 import com.github.retrooper.packetevents.protocol.potion.PotionTypes;
+import com.github.retrooper.packetevents.protocol.world.states.defaulttags.BlockTags;
 import com.github.retrooper.packetevents.protocol.world.states.type.StateType;
-import com.github.retrooper.packetevents.protocol.world.states.type.StateTypes;
 import com.github.retrooper.packetevents.util.Vector3d;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientVehicleMove;
 
@@ -74,7 +74,10 @@ public final class EntitySpeed extends Check implements PacketCheck {
         }
 
         double limit = onIce(pos) ? iceMaxSpeed : maxSpeed;
-        if (player.compensatedEntities.self.hasPotionEffect(PotionTypes.SPEED)) limit *= 1.5;
+        if (player.compensatedEntities.self.hasPotionEffect(PotionTypes.SPEED)
+                || riding.hasPotionEffect(PotionTypes.SPEED)) {
+            limit *= 1.5;
+        }
         if (player.compensatedEntities.self.hasPotionEffect(PotionTypes.DOLPHINS_GRACE)) limit *= 2.0;
 
         if (speed <= limit) {
@@ -97,8 +100,7 @@ public final class EntitySpeed extends Check implements PacketCheck {
     private boolean onIce(Vector3d pos) {
         for (double dy : new double[]{-0.1, -0.6, -1.2}) {
             StateType t = player.compensatedWorld.getBlock(pos.getX(), pos.getY() + dy, pos.getZ()).getType();
-            if (t == StateTypes.BLUE_ICE || t == StateTypes.PACKED_ICE || t == StateTypes.ICE
-                    || t == StateTypes.FROSTED_ICE) {
+            if (BlockTags.ICE.contains(t)) {
                 return true;
             }
         }

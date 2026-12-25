@@ -11,6 +11,7 @@ import com.github.retrooper.packetevents.protocol.item.ItemStack;
 import com.github.retrooper.packetevents.protocol.item.type.ItemType;
 import com.github.retrooper.packetevents.protocol.item.type.ItemTypes;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
+import com.github.retrooper.packetevents.protocol.player.GameMode;
 import com.github.retrooper.packetevents.protocol.player.InteractionHand;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientPlayerBlockPlacement;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientUseItem;
@@ -19,7 +20,7 @@ import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerUp
 @CheckData(name = "AutoPot", description = "Using a healing potion within milliseconds of taking damage")
 public final class AutoPot extends Check implements PacketCheck {
     private float trackedHealth = 20.0f;
-    private long lastDamageTime = 0L;
+    private volatile long lastDamageTime = 0L;
     private int minReactMs = 80;
     private int minConsecutive = 3;
     private int consecutiveFast = 0;
@@ -36,6 +37,11 @@ public final class AutoPot extends Check implements PacketCheck {
 
     @Override
     public void onPacketSend(PacketSendEvent event) {
+        if (event.getPacketType() == PacketType.Play.Server.RESPAWN
+                || event.getPacketType() == PacketType.Play.Server.JOIN_GAME) {
+            lastDamageTime = 0L;
+            return;
+        }
         if (event.getPacketType() != PacketType.Play.Server.UPDATE_HEALTH) return;
 
         WrapperPlayServerUpdateHealth pkt = new WrapperPlayServerUpdateHealth(event);
@@ -50,6 +56,7 @@ public final class AutoPot extends Check implements PacketCheck {
     @Override
     public void onPacketReceive(PacketReceiveEvent event) {
         if (lastDamageTime == 0L) return;
+        if (player.gamemode == GameMode.CREATIVE || player.gamemode == GameMode.SPECTATOR) return;
 
         InteractionHand hand;
         if (event.getPacketType() == PacketType.Play.Client.USE_ITEM) {
