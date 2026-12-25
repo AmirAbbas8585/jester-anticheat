@@ -6,6 +6,7 @@ import ac.jester.anticheat.checks.CheckData;
 import ac.jester.anticheat.checks.type.PacketCheck;
 import ac.jester.anticheat.player.GrimPlayer;
 import ac.jester.anticheat.utils.data.packetentity.PacketEntity;
+import ac.jester.anticheat.utils.math.GrimMath;
 import ac.jester.anticheat.utils.nmsutil.Materials;
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
@@ -40,7 +41,8 @@ public final class EntityFly extends Check implements PacketCheck {
         if (event.getPacketType() != PacketType.Play.Client.VEHICLE_MOVE) return;
 
         PacketEntity riding = player.compensatedEntities.self.getRiding();
-        if (riding == null || riding.isBoat || riding.isHappyGhast || !riding.isLivingEntity) {
+        if (riding == null || riding.isBoat || riding.isHappyGhast || !riding.isLivingEntity
+                || player.inJoinOrLoadGrace() || player.packetStateData.lastPacketWasTeleport) {
             fullReset();
             return;
         }
@@ -52,6 +54,12 @@ public final class EntityFly extends Check implements PacketCheck {
         }
 
         Vector3d pos = new WrapperPlayClientVehicleMove(event).getPosition();
+
+        if (!player.compensatedWorld.isChunkLoaded(GrimMath.floor(pos.getX()) >> 4, GrimMath.floor(pos.getZ()) >> 4)) {
+            reset();
+            lastY = pos.getY();
+            return;
+        }
 
         if (Double.isNaN(lastY)) {
             lastY = pos.getY();

@@ -92,17 +92,23 @@ public class PacketOrderI extends Check implements PostPredictionCheck {
                     if (damage >= 1 || damage <= 0 && player.gamemode == GameMode.CREATIVE) {
                         return;
                     }
+                    if (exemptPlacingWhileDigging || player.getClientVersion().isOlderThanOrEquals(ClientVersion.V_1_7_10)) {
+                        return;
+                    }
+                    digging = true;
+                    break;
                 case CANCELLED_DIGGING:
                     if (exemptPlacingWhileDigging || player.getClientVersion().isOlderThanOrEquals(ClientVersion.V_1_7_10)) {
                         return;
                     }
-                    digging = !player.packetOrderProcessor.isTeleported();
+                    digging |= !player.packetOrderProcessor.isTeleported();
                     break;
                 case FINISHED_DIGGING:
                     if (exemptPlacingWhileDigging || player.getClientVersion().isOlderThanOrEquals(ClientVersion.V_1_7_10)) {
                         return;
                     }
                     digging = true;
+                    break;
             }
         }
 

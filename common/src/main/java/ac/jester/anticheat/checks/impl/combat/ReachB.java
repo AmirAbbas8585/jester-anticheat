@@ -1,6 +1,9 @@
 package ac.jester.anticheat.checks.impl.combat;
 
 import ac.jester.anticheat.utils.data.packetentity.PacketEntity;
+import ac.jester.anticheat.utils.data.packetentity.dragon.PacketEntityEnderDragonPart;
+import ac.jester.anticheat.utils.nmsutil.BoundingBoxSize;
+import com.github.retrooper.packetevents.protocol.attribute.Attributes;
 import com.github.retrooper.packetevents.protocol.entity.type.EntityTypes;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerEntityPositionSync;
 import ac.grim.grimac.api.config.ConfigManager;
@@ -22,13 +25,13 @@ import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerEn
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerEntityVelocity;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerSpawnEntity;
 
-import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 @CheckData(name = "ReachB", configName = "ReachB",
         description = "Hitting entities from beyond a plausible reach distance")
 public final class ReachB extends Check implements PacketCheck {
-    private final Map<Integer, Track> tracked = new HashMap<>();
+    private final Map<Integer, Track> tracked = new ConcurrentHashMap<>();
     private static final int HISTORY = 20;
 
     private double maxReach = 3.4;
@@ -39,8 +42,8 @@ public final class ReachB extends Check implements PacketCheck {
     private long knockbackGraceMs = 600;
     private double maxPlausibleDistance = 10.0;
 
-    private final Map<Integer, Integer> consecutiveBad = new HashMap<>();
-    private long lastSelfKnockbackMs = 0;
+    private final Map<Integer, Integer> consecutiveBad = new ConcurrentHashMap<>();
+    private volatile long lastSelfKnockbackMs = 0;
 
     public ReachB(GrimPlayer player) {
         super(player);
@@ -101,7 +104,7 @@ public final class ReachB extends Check implements PacketCheck {
     private void move(int id, double dx, double dy, double dz) {
         Track t = tracked.get(id);
         if (t == null) return;
-        t.push(t.x[t.last] + dx, t.y[t.last] + dy, t.z[t.last] + dz);
+        t.pushRelative(dx, dy, dz);
     }
 
     @Override
@@ -119,24 +122,33 @@ public final class ReachB extends Check implements PacketCheck {
         if (target != null) {
             if (target.riding != null) return;
             if (target.isBoat || target.isMinecart) return;
-            if (target.type == EntityTypes.CREAKING || target.type == EntityTypes.SHULKER) return;
+            if (target.type == EntityTypes.CREAKING || target.type == EntityTypes.SHULKER
+                    || target instanceof PacketEntityEnderDragonPart) return;
         }
 
         Track t = tracked.get(id);
-        if (t == null || t.count == 0) return;
+        if (t == null) return;
 
         long when = System.currentTimeMillis() - Math.max(0, player.getTransactionPing());
-        int i = t.closestTo(when);
+        double[] pos = t.closestPositionTo(when);
+        if (pos == null) return;
 
         double eyeX = player.x;
         double eyeY = player.y + player.getEyeHeight();
         double eyeZ = player.z;
 
-        double half = hitboxPad + 0.30;
-        double height = 1.8 + hitboxPad;
-        double dx = eyeX - clamp(eyeX, t.x[i] - half, t.x[i] + half);
-        double dy = eyeY - clamp(eyeY, t.y[i], t.y[i] + height);
-        double dz = eyeZ - clamp(eyeZ, t.z[i] - half, t.z[i] + half);
+        double entityWidth = 0.6;
+        double entityHeight = 1.8;
+        if (target != null) {
+            double scale = target.getAttributeValue(Attributes.SCALE);
+            entityWidth = Math.max(0.6, BoundingBoxSize.getWidth(player, target) * scale);
+            entityHeight = Math.max(1.8, BoundingBoxSize.getHeight(player, target) * scale);
+        }
+        double half = entityWidth / 2.0 + hitboxPad;
+        double height = entityHeight + hitboxPad;
+        double dx = eyeX - clamp(eyeX, pos[0] - half, pos[0] + half);
+        double dy = eyeY - clamp(eyeY, pos[1], pos[1] + height);
+        double dz = eyeZ - clamp(eyeZ, pos[2] - half, pos[2] + half);
         double distance = Math.sqrt(dx * dx + dy * dy + dz * dz);
 
         boolean bedrock = player.isBedrock();
@@ -171,7 +183,7 @@ public final class ReachB extends Check implements PacketCheck {
         int last = -1;
         int count = 0;
 
-        void push(double px, double py, double pz) {
+        synchronized void push(double px, double py, double pz) {
             last = (last + 1) % HISTORY;
             x[last] = px;
             y[last] = py;
@@ -180,7 +192,13 @@ public final class ReachB extends Check implements PacketCheck {
             if (count < HISTORY) count++;
         }
 
-        int closestTo(long when) {
+        synchronized void pushRelative(double dx, double dy, double dz) {
+            if (count == 0) return;
+            push(x[last] + dx, y[last] + dy, z[last] + dz);
+        }
+
+        synchronized double[] closestPositionTo(long when) {
+            if (count == 0) return null;
             int best = last;
             long bestDiff = Long.MAX_VALUE;
             for (int n = 0; n < count; n++) {
@@ -191,7 +209,7 @@ public final class ReachB extends Check implements PacketCheck {
                     best = idx;
                 }
             }
-            return best;
+            return new double[]{x[best], y[best], z[best]};
         }
     }
 }
