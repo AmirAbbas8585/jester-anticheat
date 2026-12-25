@@ -49,7 +49,7 @@ public class GhostBlock extends BlockPlaceCheck {
             if (!old.isAir() && !Materials.isNoPlaceLiquid(old)) return;
         }
 
-        GrimAPI.INSTANCE.getScheduler().getRegionScheduler().execute(
+        GrimAPI.INSTANCE.getScheduler().getRegionScheduler().runDelayed(
                 GrimAPI.INSTANCE.getGrimPlugin(), world, pos.getX() >> 4, pos.getZ() >> 4, () -> {
                     if (player.platformPlayer == null || !player.platformPlayer.isOnline()) return;
                     if (GrimAPI.INSTANCE.getPlayerDataManager().getPlayer(player.user) == null) return;
@@ -65,6 +65,6 @@ public class GhostBlock extends BlockPlaceCheck {
                     } else {
                         consecutive.set(0);
                     }
-                });
+                }, 1L);
     }
 }
