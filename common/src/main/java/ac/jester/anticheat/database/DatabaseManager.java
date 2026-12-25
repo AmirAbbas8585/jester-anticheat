@@ -115,9 +115,10 @@ public final class DatabaseManager {
     }
 
     private static void purgeOldViolations() {
-        if (!enabled || dataSource == null || retentionMs <= 0) return;
+        final HikariDataSource ds = dataSource;
+        if (!enabled || ds == null || ds.isClosed() || retentionMs <= 0) return;
         long cutoff = System.currentTimeMillis() - retentionMs;
-        try (Connection conn = dataSource.getConnection();
+        try (Connection conn = ds.getConnection();
              PreparedStatement ps = conn.prepareStatement("DELETE FROM jester_violations WHERE flagged_at < ?")) {
             ps.setLong(1, cutoff);
             int deleted = ps.executeUpdate();
@@ -138,7 +139,7 @@ public final class DatabaseManager {
                 "CREATE TABLE IF NOT EXISTS jester_violations (" +
                 "    id         INTEGER PRIMARY KEY " + ai + "," +
                 "    uuid       VARCHAR(36) NOT NULL," +
-                "    username   VARCHAR(16) NOT NULL," +
+                "    username   VARCHAR(36) NOT NULL," +
                 "    check_name VARCHAR(64) NOT NULL," +
                 "    vl         DOUBLE NOT NULL," +
                 "    verbose    TEXT," +
@@ -156,7 +157,7 @@ public final class DatabaseManager {
                 "CREATE TABLE IF NOT EXISTS jester_punishments (" +
                 "    id          INTEGER PRIMARY KEY " + ai + "," +
                 "    uuid        VARCHAR(36) NOT NULL," +
-                "    username    VARCHAR(16) NOT NULL," +
+                "    username    VARCHAR(36) NOT NULL," +
                 "    check_name  VARCHAR(64) NOT NULL," +
                 "    command     TEXT NOT NULL," +
                 "    punished_at BIGINT NOT NULL" +
@@ -165,12 +166,19 @@ public final class DatabaseManager {
             conn.createStatement().executeUpdate(
                 "CREATE TABLE IF NOT EXISTS jester_profiles (" +
                 "    uuid           VARCHAR(36) PRIMARY KEY," +
-                "    username       VARCHAR(16) NOT NULL," +
-                "    client_version VARCHAR(16)," +
+                "    username       VARCHAR(36) NOT NULL," +
+                "    client_version VARCHAR(32)," +
                 "    client_brand   VARCHAR(64)," +
                 "    last_seen      BIGINT NOT NULL," +
                 "    total_vl       DOUBLE NOT NULL DEFAULT 0" +
                 ")");
+
+            if (mysql) {
+                addColumnQuietly(conn, "ALTER TABLE jester_violations MODIFY COLUMN username VARCHAR(36) NOT NULL");
+                addColumnQuietly(conn, "ALTER TABLE jester_punishments MODIFY COLUMN username VARCHAR(36) NOT NULL");
+                addColumnQuietly(conn, "ALTER TABLE jester_profiles MODIFY COLUMN username VARCHAR(36) NOT NULL");
+                addColumnQuietly(conn, "ALTER TABLE jester_profiles MODIFY COLUMN client_version VARCHAR(32)");
+            }
 
             createIndexQuietly(conn, "CREATE INDEX idx_pun_uuid ON jester_punishments(uuid)");
             createIndexQuietly(conn, "CREATE INDEX idx_pun_time ON jester_punishments(punished_at)");
@@ -209,7 +217,8 @@ public final class DatabaseManager {
 
     public static void logViolation(UUID uuid, String username, String checkName, double vl, String verbose,
                                     int ping, double tps) {
-        if (!enabled || dataSource == null) return;
+        final HikariDataSource ds = dataSource;
+        if (!enabled || ds == null) return;
 
         String throttleKey = uuid + "|" + checkName;
         long now = System.currentTimeMillis();
@@ -217,7 +226,8 @@ public final class DatabaseManager {
         if (prev != null && now - prev < logThrottleMs) return;
         lastLogged.put(throttleKey, now);
         CompletableFuture.runAsync(() -> {
-            try (Connection conn = dataSource.getConnection();
+            if (ds.isClosed()) return;
+            try (Connection conn = ds.getConnection();
                  PreparedStatement ps = conn.prepareStatement(
                          "INSERT INTO jester_violations (uuid, username, check_name, vl, verbose, ping, tps, flagged_at) VALUES (?,?,?,?,?,?,?,?)")) {
                 ps.setString(1, uuid.toString());
@@ -236,9 +246,11 @@ public final class DatabaseManager {
     }
 
     public static void logPunishment(UUID uuid, String username, String checkName, String command) {
-        if (!enabled || dataSource == null) return;
+        final HikariDataSource ds = dataSource;
+        if (!enabled || ds == null) return;
         CompletableFuture.runAsync(() -> {
-            try (Connection conn = dataSource.getConnection();
+            if (ds.isClosed()) return;
+            try (Connection conn = ds.getConnection();
                  PreparedStatement ps = conn.prepareStatement(
                          "INSERT INTO jester_punishments (uuid, username, check_name, command, punished_at) VALUES (?,?,?,?,?)")) {
                 ps.setString(1, uuid.toString());
@@ -254,10 +266,13 @@ public final class DatabaseManager {
     }
 
     public static void updateProfile(UUID uuid, String username, String clientVersion, String clientBrand) {
-        if (!enabled || dataSource == null) return;
+        final HikariDataSource ds = dataSource;
+        if (!enabled || ds == null) return;
+        final boolean mysql = ds.getJdbcUrl().startsWith("jdbc:mysql");
         CompletableFuture.runAsync(() -> {
-            try (Connection conn = dataSource.getConnection()) {
-                String sql = isMySQL()
+            if (ds.isClosed()) return;
+            try (Connection conn = ds.getConnection()) {
+                String sql = mysql
                         ? "INSERT INTO jester_profiles (uuid, username, client_version, client_brand, last_seen) VALUES (?,?,?,?,?) ON DUPLICATE KEY UPDATE username=?, client_version=?, client_brand=?, last_seen=?"
                         : "INSERT OR REPLACE INTO jester_profiles (uuid, username, client_version, client_brand, last_seen) VALUES (?,?,?,?,?)";
                 try (PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -267,7 +282,7 @@ public final class DatabaseManager {
                     ps.setString(3, clientVersion);
                     ps.setString(4, clientBrand);
                     ps.setLong(5, now);
-                    if (isMySQL()) {
+                    if (mysql) {
                         ps.setString(6, username);
                         ps.setString(7, clientVersion);
                         ps.setString(8, clientBrand);
@@ -303,10 +318,12 @@ public final class DatabaseManager {
     }
 
     public static CompletableFuture<List<ViolationEntry>> fetchViolations(String username, int limit, int offset) {
-        if (!enabled || dataSource == null) return CompletableFuture.completedFuture(List.of());
+        final HikariDataSource ds = dataSource;
+        if (!enabled || ds == null) return CompletableFuture.completedFuture(List.of());
         return CompletableFuture.supplyAsync(() -> {
             List<ViolationEntry> entries = new ArrayList<>();
-            try (Connection conn = dataSource.getConnection();
+            if (ds.isClosed()) return entries;
+            try (Connection conn = ds.getConnection();
                  PreparedStatement ps = conn.prepareStatement(
                          "SELECT username, check_name, vl, verbose, ping, tps, flagged_at FROM jester_violations " +
                          "WHERE username = ? ORDER BY flagged_at DESC LIMIT ? OFFSET ?")) {

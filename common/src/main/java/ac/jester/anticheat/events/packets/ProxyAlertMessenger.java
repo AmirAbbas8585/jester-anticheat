@@ -53,7 +53,10 @@ public class ProxyAlertMessenger extends PacketListenerAbstract {
         out.writeShort(messageBytes.toByteArray().length);
         out.write(messageBytes.toByteArray());
 
-        Iterables.getFirst(GrimAPI.INSTANCE.getPlatformPlayerFactory().getOnlinePlayers(), null).sendPluginMessage("BungeeCord", out.toByteArray());
+        PlatformPlayer target = Iterables.getFirst(GrimAPI.INSTANCE.getPlatformPlayerFactory().getOnlinePlayers(), null);
+        if (target != null) {
+            target.sendPluginMessage("BungeeCord", out.toByteArray());
+        }
     }
 
     public static boolean isUsingProxy() {
@@ -108,16 +111,21 @@ public class ProxyAlertMessenger extends PacketListenerAbstract {
             return;
 
         ByteArrayDataInput in = ByteStreams.newDataInput(wrapper.getData());
-
-        if (!in.readUTF().equals("jester")) return;
+        try {
+            if (!in.readUTF().equals("jester")) return;
+        } catch (IllegalStateException ignored) {
+            return;
+        }
 
         final String alert;
-        byte[] messageBytes = new byte[in.readShort()];
-        in.readFully(messageBytes);
-
         try {
+            short len = in.readShort();
+            if (len <= 0) return;
+
+            byte[] messageBytes = new byte[len];
+            in.readFully(messageBytes);
             alert = new DataInputStream(new ByteArrayInputStream(messageBytes)).readUTF();
-        } catch (IOException exception) {
+        } catch (IllegalStateException | IOException exception) {
             LogUtil.error("Something went wrong whilst reading an alert forwarded from another server!", exception);
             return;
         }
