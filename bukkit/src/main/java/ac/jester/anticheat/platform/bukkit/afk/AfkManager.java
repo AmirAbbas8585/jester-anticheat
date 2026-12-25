@@ -8,6 +8,7 @@ import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
+import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
@@ -41,6 +42,7 @@ public final class AfkManager implements Listener {
     private String warnMsg;
     private String kickMsg;
     private int taskId = -1;
+    private boolean listenerRegistered = false;
 
     public AfkManager(JavaPlugin plugin) {
         this.plugin = plugin;
@@ -53,10 +55,15 @@ public final class AfkManager implements Listener {
             return;
         }
 
-        plugin.getServer().getPluginManager().registerEvents(this, plugin);
+        if (!listenerRegistered) {
+            plugin.getServer().getPluginManager().registerEvents(this, plugin);
+            listenerRegistered = true;
+        }
         try {
             taskId = plugin.getServer().getScheduler().runTaskTimer(plugin, this::tick, 20L, 20L).getTaskId();
         } catch (Throwable t) {
+            HandlerList.unregisterAll(this);
+            listenerRegistered = false;
             LogUtil.warn("AFK system could not schedule its task (Folia?). Region AFK enforcement is off.");
             return;
         }
@@ -69,6 +76,10 @@ public final class AfkManager implements Listener {
         if (taskId != -1) {
             plugin.getServer().getScheduler().cancelTask(taskId);
             taskId = -1;
+        }
+        if (listenerRegistered) {
+            HandlerList.unregisterAll(this);
+            listenerRegistered = false;
         }
         states.clear();
     }
@@ -107,7 +118,8 @@ public final class AfkManager implements Listener {
         if (from.getX() == to.getX() && from.getY() == to.getY() && from.getZ() == to.getZ()) return;
 
         State s = states.computeIfAbsent(e.getPlayer().getUniqueId(), k -> freshState(to));
-        if (!to.getWorld().getName().equals(s.world)) {
+        String toWorld = to.getWorld() != null ? to.getWorld().getName() : null;
+        if (toWorld == null || !toWorld.equals(s.world)) {
             anchorTo(s, to);
             touch(s);
             return;

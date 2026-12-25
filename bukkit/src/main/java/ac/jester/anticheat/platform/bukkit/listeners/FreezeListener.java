@@ -11,18 +11,25 @@ import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
 
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 public final class FreezeListener implements Listener {
-    private final Map<UUID, Location> frozenLocations = new ConcurrentHashMap<>();
+    private record FreezeAnchor(long token, Location location) {}
+
+    private final Map<UUID, FreezeAnchor> frozenLocations = new ConcurrentHashMap<>();
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onMove(PlayerMoveEvent event) {
         Player player = event.getPlayer();
         UUID uuid = player.getUniqueId();
 
-        if (!GrimAPI.INSTANCE.getFreezeManager().isFrozen(uuid)) return;
+        long token = GrimAPI.INSTANCE.getFreezeManager().getFreezeToken(uuid);
+        if (token == 0L) {
+            frozenLocations.remove(uuid);
+            return;
+        }
 
         Location from = event.getFrom();
         Location to = event.getTo();
@@ -34,10 +41,18 @@ public final class FreezeListener implements Listener {
             return;
         }
 
-        frozenLocations.computeIfAbsent(uuid, k -> from.clone());
+        FreezeAnchor anchor = frozenLocations.compute(uuid, (k, existing) -> {
+            if (existing == null || existing.token() != token
+                    || !Objects.equals(existing.location().getWorld(), to.getWorld())) {
+                return new FreezeAnchor(token, from.clone());
+            }
+            return existing;
+        });
 
-        event.setCancelled(true);
-        player.teleport(frozenLocations.get(uuid));
+        Location target = anchor.location().clone();
+        target.setYaw(to.getYaw());
+        target.setPitch(to.getPitch());
+        event.setTo(target);
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)

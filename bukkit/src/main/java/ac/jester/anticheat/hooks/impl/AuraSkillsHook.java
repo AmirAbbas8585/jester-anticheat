@@ -32,7 +32,11 @@ public final class AuraSkillsHook implements PluginHook {
 
             Class<?> statsClass = Class.forName("dev.aurelium.auraskills.api.stat.Stats");
             speedStat = statsClass.getField("SPEED").get(null);
-            jumpStat = statsClass.getField("JUMP_HEIGHT").get(null);
+            try {
+                jumpStat = statsClass.getField("JUMP_HEIGHT").get(null);
+            } catch (NoSuchFieldException ignored) {
+                jumpStat = null;
+            }
 
             Class<?> skillsUserClass = Class.forName("dev.aurelium.auraskills.api.user.SkillsUser");
             for (Method m : skillsUserClass.getMethods()) {
@@ -63,7 +67,7 @@ public final class AuraSkillsHook implements PluginHook {
     }
 
     public double getJumpMultiplier(Player player) {
-        if (!available || player == null) return 1.0;
+        if (!available || player == null || jumpStat == null) return 1.0;
         try {
             Object user = getUser.invoke(api, player.getUniqueId());
             if (user == null) return 1.0;
