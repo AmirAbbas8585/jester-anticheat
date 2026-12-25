@@ -194,12 +194,19 @@ public class Check extends GrimProcessor implements AbstractCheck {
     }
 
     public final void reward() {
+        if (violations <= 0) return;
         violations = Math.max(0, violations - decay);
+        if (violations <= 0 && player.punishmentManager != null) {
+            player.punishmentManager.resetPunishmentState(getConfigName());
+        }
     }
 
     public final void decayViolations() {
         if (!timeDecay || violations <= 0) return;
         violations = Math.max(0, violations - decay);
+        if (violations <= 0 && player.punishmentManager != null) {
+            player.punishmentManager.resetPunishmentState(getConfigName());
+        }
     }
 
     @Override

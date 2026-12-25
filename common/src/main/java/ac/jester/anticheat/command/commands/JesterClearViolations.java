@@ -14,6 +14,8 @@ import org.incendo.cloud.CommandManager;
 import org.incendo.cloud.context.CommandContext;
 import org.incendo.cloud.parser.standard.StringParser;
 
+import java.util.Locale;
+
 public class JesterClearViolations implements BuildableCommand {
     @Override
     public void register(CommandManager<Sender> commandManager, CloudCommandAdapter adapter) {
@@ -22,7 +24,7 @@ public class JesterClearViolations implements BuildableCommand {
                         .literal("clearviolations", "clearvl", "cvl")
                         .permission("jester.clearviolations")
                         .required("target", adapter.singlePlayerSelectorParser())
-                        .optional("check", StringParser.stringParser(), adapter.onlinePlayerSuggestions())
+                        .optional("check", StringParser.stringParser())
                         .handler(this::handleClear)
         );
     }
@@ -51,14 +53,22 @@ public class JesterClearViolations implements BuildableCommand {
         }
 
         String checkFilter = context.getOrDefault("check", null);
+        String filterLower = checkFilter == null ? null : checkFilter.toLowerCase(Locale.ROOT);
         int cleared = 0;
 
         for (AbstractCheck abstractCheck : grimPlayer.checkManager.allChecks.values()) {
-            if (checkFilter == null
-                    || abstractCheck.getCheckName().toLowerCase().contains(checkFilter.toLowerCase())
-                    || abstractCheck.getAlternativeName().toLowerCase().contains(checkFilter.toLowerCase())) {
+            String checkName = abstractCheck.getCheckName();
+            if (checkName == null) continue;
+            String altName = abstractCheck.getAlternativeName();
+            String cfgName = abstractCheck.getConfigName();
+            boolean matches = filterLower == null
+                    || checkName.toLowerCase(Locale.ROOT).contains(filterLower)
+                    || (altName != null && altName.toLowerCase(Locale.ROOT).contains(filterLower))
+                    || (cfgName != null && cfgName.toLowerCase(Locale.ROOT).contains(filterLower));
+            if (matches) {
                 if (abstractCheck instanceof Check check) {
                     check.violations = 0;
+                    grimPlayer.punishmentManager.resetPunishmentState(check.getConfigName());
                 }
                 cleared++;
             }

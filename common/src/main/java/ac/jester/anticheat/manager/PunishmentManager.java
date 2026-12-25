@@ -37,6 +37,13 @@ public class PunishmentManager implements ConfigReloadable {
         this.player = player;
     }
 
+    public void resetPunishmentState(String configName) {
+        if (configName == null) return;
+        punishedChecks.remove(configName);
+        offenseFirstFlagMs.remove(configName);
+        offensePeakPing.remove(configName);
+    }
+
     @Override
     public void reload(ConfigManager config) {
         List<String> punish = config.getStringListElse("Punishments", new ArrayList<>());
@@ -231,12 +238,15 @@ public class PunishmentManager implements ConfigReloadable {
                                 GrimAPI.INSTANCE.getGrimPlugin(),
                                 () -> {
                                     if (player.disableGrim) return;
+                                    if (GrimAPI.INSTANCE.getPlayerDataManager().getPlayer(player.uuid) != player) return;
+                                    boolean livePunishmentsEnabled = GrimAPI.INSTANCE.getConfigManager().getConfig()
+                                            .getBooleanElse("punishments-enabled", true);
                                     JesterCheckConfig.CheckSettings live =
                                             JesterCheckConfig.get(check.getConfigName());
                                     int vlNow = (int) check.violations;
                                     int liveNoPunishAbove = GrimAPI.INSTANCE.getConfigManager().getConfig()
                                             .getIntElse("high-ping.no-punish-above-ms", 400);
-                                    boolean decline = !live.enabled || !live.punishable
+                                    boolean decline = !livePunishmentsEnabled || !live.enabled || !live.punishable
                                             || vlNow < live.maxViolations
                                             || (!packetLevel && liveNoPunishAbove > 0
                                                 && player.getTransactionPing() > liveNoPunishAbove);
@@ -251,10 +261,6 @@ public class PunishmentManager implements ConfigReloadable {
                                 delayTicks);
                     }
                 }
-            } else if (currentVL <= 0) {
-                punishedChecks.remove(punishKey);
-                offenseFirstFlagMs.remove(punishKey);
-                offensePeakPing.remove(punishKey);
             }
         }
 

@@ -173,6 +173,7 @@ public class PlaceholderAPIExpansion extends PlaceholderExpansion {
 
     private static int getCheckViolations(GrimPlayer player, String targetName) {
         String normalized = normalizeCheckName(targetName);
+        if (normalized.isEmpty()) return 0;
         for (AbstractCheck abstractCheck : player.checkManager.allChecks.values()) {
             if (abstractCheck instanceof Check check) {
                 if (normalizeCheckName(check.getCheckName()).equals(normalized)
