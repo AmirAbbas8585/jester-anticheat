@@ -47,10 +47,11 @@ public final class BoatClip extends Check implements PacketCheck {
             }
             if (playerInPassengers) {
                 currentVehicleId = pkt.getEntityId();
+                pendingReset = true;
             } else if (pkt.getEntityId() == currentVehicleId) {
                 currentVehicleId = -1;
+                pendingReset = true;
             }
-            pendingReset = true;
         } else if (type == PacketType.Play.Server.RESPAWN || type == PacketType.Play.Server.JOIN_GAME) {
             currentVehicleId = -1;
             pendingReset = true;

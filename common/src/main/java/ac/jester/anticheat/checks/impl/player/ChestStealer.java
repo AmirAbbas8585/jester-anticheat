@@ -6,10 +6,15 @@ import ac.jester.anticheat.checks.CheckData;
 import ac.jester.anticheat.checks.type.PacketCheck;
 import ac.jester.anticheat.player.GrimPlayer;
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
+import com.github.retrooper.packetevents.protocol.item.HashedStack;
+import com.github.retrooper.packetevents.protocol.item.ItemStack;
+import com.github.retrooper.packetevents.protocol.item.type.ItemType;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientClickWindow;
 
 import java.util.ArrayDeque;
+import java.util.Map;
+import java.util.Optional;
 
 @CheckData(name = "ChestStealer", description = "Clicking container slots at superhuman speed")
 public final class ChestStealer extends Check implements PacketCheck {
@@ -52,8 +57,8 @@ public final class ChestStealer extends Check implements PacketCheck {
             return;
         }
         if (clickType == WrapperPlayClientClickWindow.WindowClickType.QUICK_MOVE) {
-            var carried = player.inventory.inventory.getCarried();
-            if (carried != null && !carried.isEmpty()) {
+            ItemStack carried = player.inventory.inventory.getCarried();
+            if (carried != null && !carried.isEmpty() && isSameItemQuickMove(click, carried)) {
                 return;
             }
         }
@@ -87,6 +92,34 @@ public final class ChestStealer extends Check implements PacketCheck {
                 consecutiveFastClicks = 0;
             }
         }
+    }
+
+    private static boolean isSameItemQuickMove(WrapperPlayClientClickWindow click, ItemStack carried) {
+        ItemType carriedType = carried.getType();
+        Map<Integer, Optional<HashedStack>> hashedSlots = click.getHashedSlots();
+        if (hashedSlots != null && !hashedSlots.isEmpty()) {
+            boolean sawItem = false;
+            for (Optional<HashedStack> opt : hashedSlots.values()) {
+                if (opt != null && opt.isPresent()) {
+                    if (opt.get().getItem() != carriedType) return false;
+                    sawItem = true;
+                }
+            }
+            return sawItem;
+        }
+        Optional<Map<Integer, ItemStack>> slots = click.getSlots();
+        if (slots.isPresent() && !slots.get().isEmpty()) {
+            boolean sawItem = false;
+            for (ItemStack stack : slots.get().values()) {
+                if (stack != null && !stack.isEmpty()) {
+                    if (stack.getType() != carriedType) return false;
+                    sawItem = true;
+                }
+            }
+            return sawItem;
+        }
+        ItemStack clickedItem = click.getCarriedItemStack();
+        return clickedItem != null && !clickedItem.isEmpty() && clickedItem.getType() == carriedType;
     }
 
     private void resetState() {

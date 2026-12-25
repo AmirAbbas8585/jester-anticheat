@@ -52,7 +52,9 @@ public final class TeleportHit extends Check implements PacketCheck {
         var type = event.getPacketType();
 
         if (type == PacketType.Play.Client.TELEPORT_CONFIRM) {
-            lastPos = null;
+            if (player.packetStateData.lastPacketWasTeleport) {
+                lastPos = null;
+            }
             return;
         }
 

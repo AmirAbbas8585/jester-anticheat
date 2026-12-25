@@ -56,12 +56,12 @@ public final class Fly extends Check implements PostPredictionCheck {
             return;
         }
 
-        if (player.getSetbackTeleportUtil().blockOffsets) {
+        if (player.getSetbackTeleportUtil().blockOffsets || predictionComplete.getData().getSetback() != null) {
             lastY = Double.NaN;
             return;
         }
 
-        if (player.packetStateData.lastPacketWasTeleport) {
+        if (predictionComplete.getData().isTeleport() || player.packetStateData.lastPacketWasTeleport) {
             reset();
             return;
         }
