@@ -84,7 +84,8 @@ public final class UpdateChecker {
             for (org.bukkit.entity.Player online : plugin.getServer().getOnlinePlayers()) {
                 var platformPlayer = GrimAPI.INSTANCE.getPlatformPlayerFactory().getFromNativePlayerType(online);
                 if (platformPlayer.hasPermission(perm, false)) {
-                    platformPlayer.sendMessage(ac.jester.anticheat.utils.anticheat.MessageUtil.miniMessage(msg));
+                    String resolved = ac.jester.anticheat.utils.anticheat.MessageUtil.replacePlaceholders(platformPlayer, msg);
+                    platformPlayer.sendMessage(ac.jester.anticheat.utils.anticheat.MessageUtil.miniMessage(resolved));
                 }
             }
         } catch (Exception ignored) {
@@ -136,7 +137,7 @@ public final class UpdateChecker {
             int cv = i < c.length ? c[i] : 0;
             if (lv != cv) return lv > cv;
         }
-        return false;
+        return !latest.contains("-") && current.contains("-");
     }
 
     private static int[] parse(String v) {

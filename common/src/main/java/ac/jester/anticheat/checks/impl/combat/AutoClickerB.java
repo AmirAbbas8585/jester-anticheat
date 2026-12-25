@@ -5,9 +5,11 @@ import ac.jester.anticheat.checks.Check;
 import ac.jester.anticheat.checks.CheckData;
 import ac.jester.anticheat.checks.type.PacketCheck;
 import ac.jester.anticheat.player.GrimPlayer;
+import ac.jester.anticheat.utils.nmsutil.BlockBreakSpeed;
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
 import com.github.retrooper.packetevents.protocol.packettype.PacketTypeCommon;
+import com.github.retrooper.packetevents.protocol.player.GameMode;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientInteractEntity;
 
 @CheckData(name = "AutoClicker", configName = "AutoClickerB",
@@ -43,11 +45,18 @@ public final class AutoClickerB extends Check implements PacketCheck {
         if (!hasPerTickMarker()) return;
         PacketTypeCommon type = event.getPacketType();
 
-        if (cancelBeforeKick && isAttackPacket(event)
-                && System.currentTimeMillis() < cancelUntil
-                && shouldModifyPackets()) {
-            event.setCancelled(true);
-            player.onPacketCancel();
+        if (isAttackPacket(event)) {
+            digging = false;
+            if (cancelBeforeKick
+                    && System.currentTimeMillis() < cancelUntil
+                    && shouldModifyPackets()) {
+                event.setCancelled(true);
+                player.onPacketCancel();
+                return;
+            }
+        }
+        if (type == PacketType.Play.Client.HELD_ITEM_CHANGE) {
+            digging = false;
             return;
         }
 
@@ -71,7 +80,16 @@ public final class AutoClickerB extends Check implements PacketCheck {
             com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientPlayerDigging dig =
                     new com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientPlayerDigging(event);
             switch (dig.getAction()) {
-                case START_DIGGING -> digging = true;
+                case START_DIGGING -> {
+                    boolean instantBreak = player.gamemode == GameMode.CREATIVE
+                            || BlockBreakSpeed.getBlockDamage(player, player.compensatedWorld.getBlock(dig.getBlockPosition())) >= 1.0;
+                    if (instantBreak) {
+                        digging = false;
+                        useSwingPending = true;
+                    } else {
+                        digging = true;
+                    }
+                }
                 case CANCELLED_DIGGING, FINISHED_DIGGING -> digging = false;
                 default -> { }
             }

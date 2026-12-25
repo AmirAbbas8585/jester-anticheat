@@ -155,7 +155,8 @@ public final class GSitHook implements PluginHook, Listener {
     }
 
     private boolean isVanillaVehicle(String typeName) {
-        if (typeName.contains("BOAT") || typeName.contains("MINECART")) return true;
+        if (typeName.contains("BOAT") || typeName.contains("RAFT") || typeName.contains("MINECART")
+                || typeName.contains("NAUTILUS") || typeName.contains("CAMEL")) return true;
         switch (typeName) {
             case "HORSE":
             case "DONKEY":

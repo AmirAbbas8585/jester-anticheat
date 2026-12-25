@@ -5,10 +5,12 @@ import ac.jester.anticheat.checks.Check;
 import ac.jester.anticheat.checks.CheckData;
 import ac.jester.anticheat.checks.type.PacketCheck;
 import ac.jester.anticheat.player.GrimPlayer;
+import ac.jester.anticheat.utils.nmsutil.BlockBreakSpeed;
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
 import com.github.retrooper.packetevents.protocol.packettype.PacketTypeCommon;
 import com.github.retrooper.packetevents.protocol.player.DiggingAction;
+import com.github.retrooper.packetevents.protocol.player.GameMode;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientInteractEntity;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientPlayerDigging;
 
@@ -63,6 +65,9 @@ public final class AutoClickerA extends Check implements PacketCheck {
         }
 
         PacketTypeCommon type = event.getPacketType();
+        if (type == PacketType.Play.Client.HELD_ITEM_CHANGE || isAttackPacket(event)) {
+            digging = false;
+        }
         if (isTickPacketIncludingNonMovement(type)) {
             useSwingPending = false;
             return;
@@ -81,7 +86,9 @@ public final class AutoClickerA extends Check implements PacketCheck {
             WrapperPlayClientPlayerDigging digging1 = new WrapperPlayClientPlayerDigging(event);
             DiggingAction action = digging1.getAction();
             if (action == DiggingAction.START_DIGGING) {
-                digging = true;
+                boolean instantBreak = player.gamemode == GameMode.CREATIVE
+                        || BlockBreakSpeed.getBlockDamage(player, player.compensatedWorld.getBlock(digging1.getBlockPosition())) >= 1.0;
+                digging = !instantBreak;
                 lastDigPacketTime = System.currentTimeMillis();
                 clickTimes.clear();
                 lastClickTime = 0L;
