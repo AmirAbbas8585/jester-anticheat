@@ -44,10 +44,24 @@ public final class Fly extends Check implements PostPredictionCheck {
             launchTicks = Math.max(launchTicks, risingTicks(launchY) + 5);
             airTicks = 0;
         }
+        if (player.riptideSpinAttackTicks > 0) {
+            launchTicks = Math.max(launchTicks, 35);
+            airTicks = 0;
+        }
         boolean rising = launchTicks > 0;
         if (rising) launchTicks--;
 
         if (isExempt()) {
+            reset();
+            return;
+        }
+
+        if (player.getSetbackTeleportUtil().blockOffsets) {
+            lastY = Double.NaN;
+            return;
+        }
+
+        if (player.packetStateData.lastPacketWasTeleport) {
             reset();
             return;
         }
@@ -116,8 +130,6 @@ public final class Fly extends Check implements PostPredictionCheck {
         if (player.compensatedEntities.self.hasPotionEffect(PotionTypes.SLOW_FALLING)) return true;
 
         if (player.inJoinOrLoadGrace()) return true;
-
-        if (player.getSetbackTeleportUtil().blockOffsets) return true;
 
         int px = GrimMath.floor(player.x);
         int py = GrimMath.floor(player.y);

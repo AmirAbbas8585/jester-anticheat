@@ -9,6 +9,7 @@ import ac.jester.anticheat.utils.anticheat.update.BlockBreak;
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
 import com.github.retrooper.packetevents.protocol.player.DiggingAction;
+import com.github.retrooper.packetevents.protocol.player.GameMode;
 import com.github.retrooper.packetevents.util.Vector3i;
 
 @CheckData(name = "AutoTool", description = "Automatically switches to optimal tool before every break")
@@ -40,7 +41,13 @@ public final class AutoTool extends Check implements BlockBreakCheck {
     @Override
     public void onBlockBreak(BlockBreak blockBreak) {
         if (blockBreak.action != DiggingAction.START_DIGGING) return;
+        if (player.gamemode == GameMode.CREATIVE || player.gamemode == GameMode.SPECTATOR) {
+            lastSwitchTime = 0;
+            consecutiveFastSwitches = 0;
+            return;
+        }
         if (!player.isTickingReliablyFor(3)) return;
+        if (player.getTransactionPing() > 400) return;
 
         Vector3i pos = blockBreak.position;
         boolean newBlock = lastDigPos == null || !lastDigPos.equals(pos);

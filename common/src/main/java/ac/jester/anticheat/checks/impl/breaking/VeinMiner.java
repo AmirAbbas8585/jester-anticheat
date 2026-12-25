@@ -15,9 +15,12 @@ import java.util.ArrayDeque;
 
 @CheckData(name = "VeinMiner", description = "Breaking many distinct block positions per second")
 public final class VeinMiner extends Check implements BlockBreakCheck {
-    private int maxBps = 5;
+    private int maxBps = 8;
+    private int minConsecutive = 2;
     private final ArrayDeque<Long> breakTimestamps = new ArrayDeque<>();
     private Vector3i lastCountedPos = null;
+    private int consecutiveBursts = 0;
+    private long lastBurstTime = 0L;
 
     public VeinMiner(GrimPlayer player) {
         super(player);
@@ -43,16 +46,36 @@ public final class VeinMiner extends Check implements BlockBreakCheck {
 
         int bps = breakTimestamps.size();
         if (bps > maxBps) {
-            Vector3i pos = blockBreak.position;
-            if (flagAndAlert(String.format("bps=%d max=%d pos=%d,%d,%d",
-                    bps, maxBps, pos.getX(), pos.getY(), pos.getZ()))) {
-                breakTimestamps.clear();
+            if (bps >= maxBps * 2) {
+                Vector3i pos = blockBreak.position;
+                if (flagAndAlert(String.format("bps=%d max=%d pos=%d,%d,%d",
+                        bps, maxBps, pos.getX(), pos.getY(), pos.getZ()))) {
+                    breakTimestamps.clear();
+                    consecutiveBursts = 0;
+                }
+                return;
+            }
+
+            if (now - lastBurstTime > 3000L) {
+                consecutiveBursts = 0;
+            }
+            lastBurstTime = now;
+            consecutiveBursts++;
+            breakTimestamps.clear();
+
+            if (consecutiveBursts >= minConsecutive) {
+                Vector3i pos = blockBreak.position;
+                if (flagAndAlert(String.format("bps=%d max=%d bursts=%d pos=%d,%d,%d",
+                        bps, maxBps, consecutiveBursts, pos.getX(), pos.getY(), pos.getZ()))) {
+                    consecutiveBursts = 0;
+                }
             }
         }
     }
 
     @Override
     public void onReload(ConfigManager config) {
-        maxBps = config.getIntElse("VeinMiner.max-bps", 5);
+        maxBps = Math.max(1, config.getIntElse("VeinMiner.max-bps", 8));
+        minConsecutive = Math.max(1, config.getIntElse("VeinMiner.min-consecutive", 2));
     }
 }

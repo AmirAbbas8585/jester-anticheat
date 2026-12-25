@@ -14,11 +14,13 @@ import com.github.retrooper.packetevents.protocol.world.states.WrappedBlockState
 import com.github.retrooper.packetevents.protocol.world.states.type.StateType;
 import com.github.retrooper.packetevents.util.Vector3i;
 
+import java.util.concurrent.atomic.AtomicInteger;
+
 @CheckData(name = "GhostBlock", experimental = true,
         description = "Placing a block against a position that is air server-side (ghost block)")
 public class GhostBlock extends BlockPlaceCheck {
-    private int minConsecutive = 2;
-    private int consecutive = 0;
+    private volatile int minConsecutive = 2;
+    private final AtomicInteger consecutive = new AtomicInteger(0);
 
     public GhostBlock(GrimPlayer player) {
         super(player);
@@ -34,12 +36,9 @@ public class GhostBlock extends BlockPlaceCheck {
         if (player.gamemode == GameMode.CREATIVE) return;
         if (player.platformPlayer == null) return;
 
-        Vector3i pos = place.position;
-        PlatformWorld world = player.platformPlayer.getWorld();
-        if (world == null || !world.isChunkLoaded(pos.getX() >> 4, pos.getZ() >> 4)) return;
-
-        WrappedBlockState state = world.getBlockAt(pos.getX(), pos.getY(), pos.getZ());
-        StateType against = state.getType();
+        final Vector3i pos = place.position;
+        final PlatformWorld world = player.platformPlayer.getWorld();
+        if (world == null) return;
 
         int tick = GrimAPI.INSTANCE.getTickManager().currentTick;
         for (BlockModification mod : player.blockHistory.getRecentModifications(m ->
@@ -50,13 +49,22 @@ public class GhostBlock extends BlockPlaceCheck {
             if (!old.isAir() && !Materials.isNoPlaceLiquid(old)) return;
         }
 
-        if (against.isAir() || Materials.isNoPlaceLiquid(against)) {
-            if (++consecutive >= minConsecutive) {
-                flagAndAlert("against=air at " + pos.getX() + "," + pos.getY() + "," + pos.getZ());
-                consecutive = 0;
-            }
-        } else {
-            consecutive = 0;
-        }
+        GrimAPI.INSTANCE.getScheduler().getRegionScheduler().execute(
+                GrimAPI.INSTANCE.getGrimPlugin(), world, pos.getX() >> 4, pos.getZ() >> 4, () -> {
+                    if (player.platformPlayer == null || !player.platformPlayer.isOnline()) return;
+                    if (GrimAPI.INSTANCE.getPlayerDataManager().getPlayer(player.user) == null) return;
+                    if (!world.isChunkLoaded(pos.getX() >> 4, pos.getZ() >> 4)) return;
+
+                    WrappedBlockState state = world.getBlockAt(pos.getX(), pos.getY(), pos.getZ());
+                    StateType against = state.getType();
+                    if (against.isAir() || Materials.isNoPlaceLiquid(against)) {
+                        if (consecutive.incrementAndGet() >= minConsecutive) {
+                            flagAndAlert("against=air at " + pos.getX() + "," + pos.getY() + "," + pos.getZ());
+                            consecutive.set(0);
+                        }
+                    } else {
+                        consecutive.set(0);
+                    }
+                });
     }
 }
