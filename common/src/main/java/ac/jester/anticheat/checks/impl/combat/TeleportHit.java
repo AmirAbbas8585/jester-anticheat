@@ -9,20 +9,22 @@ import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.event.PacketSendEvent;
 import com.github.retrooper.packetevents.protocol.item.type.ItemTypes;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
+import com.github.retrooper.packetevents.protocol.player.GameMode;
 import com.github.retrooper.packetevents.util.Vector3d;
-import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientInteractEntity;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientPlayerFlying;
+
+import java.util.concurrent.atomic.AtomicInteger;
 
 @CheckData(name = "TeleportHit", description = "Attacked right after an impossible single-packet move (mace fall spoof, teleport aura)")
 public final class TeleportHit extends Check implements PacketCheck {
     private double maxMove = 8.0;
     private long windowMs = 150;
 
-    private Vector3d lastPos = null;
+    private volatile Vector3d lastPos = null;
     private long lastImpossibleMoveMs = 0;
     private double lastImpossibleDistance = 0;
-    private int teleportExcuses = 0;
-    private long teleportExcuseUntil = 0;
+    private final AtomicInteger teleportExcuses = new AtomicInteger(0);
+    private volatile long teleportExcuseUntil = 0;
 
     public TeleportHit(GrimPlayer player) {
         super(player);
@@ -38,7 +40,7 @@ public final class TeleportHit extends Check implements PacketCheck {
     public void onPacketSend(PacketSendEvent event) {
         var type = event.getPacketType();
         if (type == PacketType.Play.Server.PLAYER_POSITION_AND_LOOK) {
-            teleportExcuses++;
+            teleportExcuses.incrementAndGet();
             teleportExcuseUntil = System.currentTimeMillis() + 3000;
         } else if (type == PacketType.Play.Server.RESPAWN || type == PacketType.Play.Server.JOIN_GAME) {
             lastPos = null;
@@ -49,23 +51,32 @@ public final class TeleportHit extends Check implements PacketCheck {
     public void onPacketReceive(PacketReceiveEvent event) {
         var type = event.getPacketType();
 
+        if (type == PacketType.Play.Client.TELEPORT_CONFIRM) {
+            lastPos = null;
+            return;
+        }
+
         if (WrapperPlayClientPlayerFlying.isFlying(type)) {
-            if (player.inVehicle()) {
+            if (player.inVehicle() || player.gamemode == GameMode.CREATIVE || player.gamemode == GameMode.SPECTATOR) {
                 lastPos = null;
                 return;
             }
             WrapperPlayClientPlayerFlying flying = new WrapperPlayClientPlayerFlying(event);
             if (!flying.hasPositionChanged()) return;
             Vector3d pos = flying.getLocation().getPosition();
-            if (lastPos != null) {
-                double dx = pos.getX() - lastPos.getX();
-                double dy = pos.getY() - lastPos.getY();
-                double dz = pos.getZ() - lastPos.getZ();
+            if (player.packetStateData.lastPacketWasTeleport) {
+                lastPos = pos;
+                return;
+            }
+            Vector3d prev = lastPos;
+            if (prev != null) {
+                double dx = pos.getX() - prev.getX();
+                double dy = pos.getY() - prev.getY();
+                double dz = pos.getZ() - prev.getZ();
                 double distance = Math.sqrt(dx * dx + dy * dy + dz * dz);
                 if (distance > maxMove) {
                     long now = System.currentTimeMillis();
-                    if (teleportExcuses > 0 && now < teleportExcuseUntil) {
-                        teleportExcuses--;
+                    if (now < teleportExcuseUntil && teleportExcuses.getAndUpdate(v -> v > 0 ? v - 1 : 0) > 0) {
                     } else {
                         lastImpossibleMoveMs = now;
                         lastImpossibleDistance = distance;
@@ -73,11 +84,12 @@ public final class TeleportHit extends Check implements PacketCheck {
                 }
             }
             lastPos = pos;
-            if (System.currentTimeMillis() >= teleportExcuseUntil) teleportExcuses = 0;
+            if (System.currentTimeMillis() >= teleportExcuseUntil) teleportExcuses.set(0);
             return;
         }
 
         if (!isAttackPacket(event)) return;
+        if (player.gamemode == GameMode.CREATIVE || player.gamemode == GameMode.SPECTATOR) return;
         if (System.currentTimeMillis() - lastImpossibleMoveMs > windowMs) return;
 
         var held = player.inventory.getHeldItem();

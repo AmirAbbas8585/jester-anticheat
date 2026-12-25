@@ -6,9 +6,11 @@ import ac.jester.anticheat.checks.CheckData;
 import ac.jester.anticheat.checks.type.PacketCheck;
 import ac.jester.anticheat.player.GrimPlayer;
 import ac.jester.anticheat.utils.data.packetentity.PacketEntity;
+import ac.jester.anticheat.utils.data.packetentity.dragon.PacketEntityEnderDragonPart;
+import ac.jester.anticheat.utils.nmsutil.BoundingBoxSize;
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
-import com.github.retrooper.packetevents.protocol.packettype.PacketType;
-import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientInteractEntity;
+import com.github.retrooper.packetevents.protocol.attribute.Attributes;
+import com.github.retrooper.packetevents.protocol.entity.type.EntityTypes;
 
 @CheckData(name = "KillAura", configName = "KillAuraD",
         description = "Attacking entity while looking significantly away from it (angle check)")
@@ -40,6 +42,7 @@ public final class KillAuraD extends Check implements PacketCheck {
 
         PacketEntity entity = player.compensatedEntities.entityMap.get(entityId.intValue());
         if (entity == null) return;
+        if (entity instanceof PacketEntityEnderDragonPart || entity.type == EntityTypes.ENDER_DRAGON) return;
 
         var entityPos = entity.trackedServerPosition.getPos();
 
@@ -47,14 +50,18 @@ public final class KillAuraD extends Check implements PacketCheck {
         double eyeY = player.y + player.getEyeHeight();
         double eyeZ = player.z;
 
-        double dx = entityPos.x - eyeX;
-        double dy = entityPos.y + 0.9 - eyeY;
-        double dz = entityPos.z - eyeZ;
+        double scale = entity.getAttributeValue(Attributes.SCALE);
+        double halfW = (BoundingBoxSize.getWidth(player, entity) * scale) / 2.0;
+        double closestX = Math.max(entityPos.x - halfW, Math.min(eyeX, entityPos.x + halfW));
+        double closestZ = Math.max(entityPos.z - halfW, Math.min(eyeZ, entityPos.z + halfW));
 
-        double dist2d = Math.sqrt(dx * dx + dz * dz);
+        double dx = closestX - eyeX;
+        double dy = entityPos.y + (BoundingBoxSize.getHeight(player, entity) * scale) / 2.0 - eyeY;
+        double dz = closestZ - eyeZ;
+
         double dist3d = Math.sqrt(dx * dx + dy * dy + dz * dz);
 
-        if (dist3d < 3.0) {
+        if (dist3d < 3.0 || (dx == 0.0 && dz == 0.0)) {
             consecutiveBadAngle = 0;
             return;
         }

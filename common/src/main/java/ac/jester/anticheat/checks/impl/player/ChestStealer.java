@@ -36,13 +36,12 @@ public final class ChestStealer extends Check implements PacketCheck {
     public void onPacketReceive(PacketReceiveEvent event) {
         if (event.getPacketType() != PacketType.Play.Client.CLICK_WINDOW) return;
 
+        WrapperPlayClientClickWindow click = new WrapperPlayClientClickWindow(event);
         int windowId = player.inventory.getOpenWindowID();
-        if (windowId == 0) {
+        if (windowId == 0 || click.getWindowId() == 0) {
             resetState();
             return;
         }
-
-        WrapperPlayClientClickWindow click = new WrapperPlayClientClickWindow(event);
 
         int slot = click.getSlot();
         if (slot == -1 || slot == -999) return;
@@ -51,6 +50,12 @@ public final class ChestStealer extends Check implements PacketCheck {
         if (clickType == WrapperPlayClientClickWindow.WindowClickType.QUICK_CRAFT
                 || clickType == WrapperPlayClientClickWindow.WindowClickType.PICKUP_ALL) {
             return;
+        }
+        if (clickType == WrapperPlayClientClickWindow.WindowClickType.QUICK_MOVE) {
+            var carried = player.inventory.inventory.getCarried();
+            if (carried != null && !carried.isEmpty()) {
+                return;
+            }
         }
 
         long now = System.currentTimeMillis();
