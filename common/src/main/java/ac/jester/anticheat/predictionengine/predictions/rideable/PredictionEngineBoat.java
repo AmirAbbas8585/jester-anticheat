@@ -11,6 +11,7 @@ import ac.jester.anticheat.utils.math.Vector3dm;
 import ac.jester.anticheat.utils.nmsutil.BlockProperties;
 import ac.jester.anticheat.utils.nmsutil.Collisions;
 import ac.jester.anticheat.utils.nmsutil.GetBoundingBox;
+import com.github.retrooper.packetevents.protocol.player.ClientVersion;
 import com.github.retrooper.packetevents.protocol.world.states.WrappedBlockState;
 import com.github.retrooper.packetevents.protocol.world.states.type.StateType;
 import com.github.retrooper.packetevents.protocol.world.states.type.StateTypes;
@@ -192,7 +193,8 @@ public class PredictionEngineBoat extends PredictionEngine {
     }
 
     private void floatBoat(GrimPlayer player, Vector3dm vector) {
-        double d1 = player.hasGravity ? -0.04f : 0;
+        double gravity = player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_20_5) ? 0.04 : 0.04F;
+        double d1 = player.hasGravity ? -gravity : 0;
         double d2 = 0.0D;
         float invFriction = 0.05F;
 

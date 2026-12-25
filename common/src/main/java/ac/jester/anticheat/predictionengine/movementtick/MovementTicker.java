@@ -102,7 +102,10 @@ public class MovementTicker {
     public void move(Vector3dm inputVel, Vector3dm collide) {
         if (player.stuckSpeedMultiplier.getX() < 0.99) {
             player.clientVelocity = new Vector3dm();
+            player.uncertaintyHandler.lastStuckSpeedMultiplier.reset();
         }
+
+        player.stuckSpeedMultiplier = new Vector3dm(1, 1, 1);
 
         final boolean xAxis;
         final boolean zAxis;
@@ -206,12 +209,6 @@ public class MovementTicker {
         if (player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_21_2)) {
             return;
         }
-
-        if (player.stuckSpeedMultiplier.getX() < 0.99) {
-            player.uncertaintyHandler.lastStuckSpeedMultiplier.reset();
-        }
-
-        player.stuckSpeedMultiplier = new Vector3dm(1, 1, 1);
 
         if (player.getClientVersion().isOlderThan(ClientVersion.V_1_16))
             player.wasTouchingLava = false;
@@ -369,6 +366,8 @@ public class MovementTicker {
 
             player.friction = swimFriction;
             doWaterMove(swimSpeed, isFalling, swimFriction);
+            isFalling = player.preMoveY <= 0;
+            playerGravity = BlockProperties.getEffectiveGravity(player, player.preMoveY);
 
             player.isClimbing = Collisions.onClimbable(player, player.x, player.y, player.z);
 
@@ -383,6 +382,8 @@ public class MovementTicker {
                 player.friction = 0.5F;
 
                 doLavaMove();
+                isFalling = player.preMoveY <= 0;
+                playerGravity = BlockProperties.getEffectiveGravity(player, player.preMoveY);
 
                 if (player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_16) && player.getFluidHeight(FluidTag.LAVA) <= 0.4D) {
                     player.clientVelocity = player.clientVelocity.multiply(0.5D, 0.800000011920929D, 0.5D);

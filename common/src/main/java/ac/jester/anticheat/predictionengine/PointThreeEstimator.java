@@ -238,7 +238,8 @@ public class PointThreeEstimator {
     }
 
     public boolean determineCanSkipTick(float speed, Set<VectorData> init) {
-        if (!player.canSkipTicks() && player.packetStateData.didLastMovementIncludePosition && !player.uncertaintyHandler.isSteppingOnSlime) {
+        boolean slimeForcesPointThree = player.uncertaintyHandler.isSteppingOnSlime && !Collisions.simulatesSlime(player);
+        if (!player.canSkipTicks() && player.packetStateData.didLastMovementIncludePosition && !slimeForcesPointThree) {
             return false;
         }
 

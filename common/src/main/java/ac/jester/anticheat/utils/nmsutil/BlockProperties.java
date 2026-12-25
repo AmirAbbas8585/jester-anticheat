@@ -218,4 +218,14 @@ public class BlockProperties {
 
         return 0.0F;
     }
+
+    public static double getEffectiveGravity(GrimPlayer player, double y) {
+        double gravity = !player.inVehicle()
+                ? player.compensatedEntities.self.getAttributeValue(Attributes.GRAVITY)
+                : player.compensatedEntities.self.getRiding().getAttributeValue(Attributes.GRAVITY);
+        if (y <= 0.0 && player.compensatedEntities.getSlowFallingAmplifier().isPresent()) {
+            gravity = player.getClientVersion().isOlderThan(ClientVersion.V_1_20_5) ? 0.01 : Math.min(gravity, 0.01);
+        }
+        return gravity;
+    }
 }

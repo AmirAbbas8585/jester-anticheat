@@ -525,16 +525,30 @@ public final class Collisions {
         }
     }
 
+    public static boolean simulatesSlime(GrimPlayer player) {
+        return player.supportsEndTick() && !player.inVehicle() && player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_21_4);
+    }
+
+    private static void stepOnSlime(GrimPlayer player) {
+        if (!simulatesSlime(player) || !player.onGround || player.isSneaking) return;
+
+        StateType on = BlockProperties.getOnPos(player, player.mainSupportingBlockData, new Vector3d(player.x, player.y, player.z));
+        if (on != StateTypes.SLIME_BLOCK) return;
+
+        double y = Math.abs(player.clientVelocity.getY());
+        if (y < 0.1) {
+            double slow = 0.4 + y * 0.2;
+            player.clientVelocity.multiply(slow, 1, slow);
+        }
+    }
+
     public static void applyEffectsFromBlocks(GrimPlayer player) {
         if (player.getClientVersion().isOlderThan(ClientVersion.V_1_21_2)) {
             return;
         }
 
-        if (player.stuckSpeedMultiplier.getX() < 0.99) {
-            player.uncertaintyHandler.lastStuckSpeedMultiplier.reset();
-        }
+        stepOnSlime(player);
 
-        player.stuckSpeedMultiplier = new Vector3dm(1, 1, 1);
         player.finalMovementsThisTick.clear();
 
         Vector3d from = new Vector3d(player.lastX, player.lastY, player.lastZ);
@@ -568,6 +582,14 @@ public final class Collisions {
         if (player.isFlying) {
             player.stuckSpeedMultiplier = new Vector3dm(1, 1, 1);
         }
+    }
+
+    public static void updateStuckSpeed(GrimPlayer player) {
+        player.stuckSpeedMultiplier = new Vector3dm(1, 1, 1);
+        if (player.isFlying) return;
+
+        Vector3d position = new Vector3d(player.x, player.y, player.z);
+        resolveBlockEffects(player, new Vector3dm(), false, List.of(new GrimPlayer.Movement(position, position)));
     }
 
     public static void resolveBlockEffects(GrimPlayer player, Vector3d from, Vector3d to) {

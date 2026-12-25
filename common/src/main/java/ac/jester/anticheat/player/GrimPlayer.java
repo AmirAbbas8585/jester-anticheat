@@ -204,6 +204,7 @@ public class GrimPlayer implements GrimUser {
     public Vector3dm baseTickWaterPushing = new Vector3dm();
     public Vector3dm baseTickApplied = new Vector3dm();
     public Vector3dm startTickClientVel = new Vector3dm();
+    public double preMoveY = Double.NaN;
     public int movementPackets = 0;
     public VelocityData firstBreadKB = null;
     public VelocityData likelyKB = null;
@@ -217,7 +218,6 @@ public class GrimPlayer implements GrimUser {
     public @Nullable String worldName;
     public Vector3d bedPosition;
     public long lastBlockPlaceUseItem = 0;
-    public long lastBlockBreak = 0;
     public final AtomicInteger cancelledPackets = new AtomicInteger(0);
     public MainSupportingBlockData mainSupportingBlockData = new MainSupportingBlockData(null, false);
     public final Object2DoubleMap<FluidTag> fluidHeight = new Object2DoubleArrayMap<>(2);
@@ -410,7 +410,7 @@ public class GrimPlayer implements GrimUser {
             } while (data.first() != id);
 
             CheckManagerListener.handleQueuedPlaces(this, false, 0, 0, System.currentTimeMillis());
-            CheckManagerListener.handleQueuedBreaks(this, false, 0, 0, System.currentTimeMillis());
+            CheckManagerListener.handleQueuedBreaks(this, false, 0, 0);
             latencyUtils.handleNettySyncTransaction(lastTransactionReceived.get());
         }
 

@@ -6,6 +6,7 @@ import ac.jester.anticheat.utils.data.VectorData;
 import ac.jester.anticheat.utils.enums.FluidTag;
 import ac.jester.anticheat.utils.math.GrimMath;
 import ac.jester.anticheat.utils.math.Vector3dm;
+import ac.jester.anticheat.utils.nmsutil.BlockProperties;
 import ac.jester.anticheat.utils.nmsutil.Collisions;
 import ac.jester.anticheat.utils.nmsutil.FluidFallingAdjustedMovement;
 import ac.jester.anticheat.utils.nmsutil.ReachUtils;
@@ -73,8 +74,10 @@ public class PredictionEngineWater extends PredictionEngine {
     public void endOfTick(GrimPlayer player, double playerGravity) {
         super.endOfTick(player, playerGravity);
 
+        boolean falling = player.preMoveY <= 0;
+        double gravity = BlockProperties.getEffectiveGravity(player, player.preMoveY);
         for (VectorData vector : player.getPossibleVelocitiesMinusKnockback()) {
-            staticVectorEndOfTick(player, vector.vector, swimmingFriction, playerGravity, isFalling);
+            staticVectorEndOfTick(player, vector.vector, swimmingFriction, gravity, falling);
         }
     }
 
