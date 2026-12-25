@@ -19,7 +19,7 @@ import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerUp
 @CheckData(name = "AutoEat", description = "Eating food within milliseconds of every hunger drop")
 public final class AutoEat extends Check implements PacketCheck {
     private int trackedFood = 20;
-    private long lastHungerDropTime = 0L;
+    private volatile long lastHungerDropTime = 0L;
     private int minReactMs = 100;
     private int minConsecutive = 5;
     private int consecutiveFast = 0;

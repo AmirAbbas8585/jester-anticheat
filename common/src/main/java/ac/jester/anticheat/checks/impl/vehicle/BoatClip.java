@@ -20,6 +20,8 @@ public final class BoatClip extends Check implements PacketCheck {
     private Vector3d lastPos = null;
     private Object lastVehicle = null;
     private int consecutiveOversized = 0;
+    private volatile int currentVehicleId = -1;
+    private volatile boolean pendingReset = false;
 
     public BoatClip(GrimPlayer player) {
         super(player);
@@ -34,24 +36,36 @@ public final class BoatClip extends Check implements PacketCheck {
     @Override
     public void onPacketSend(PacketSendEvent event) {
         var type = event.getPacketType();
-        if (type == PacketType.Play.Server.VEHICLE_MOVE
-                || type == PacketType.Play.Server.PLAYER_POSITION_AND_LOOK
-                || type == PacketType.Play.Server.SET_PASSENGERS
-                || type == PacketType.Play.Server.RESPAWN) {
-            reset();
+        if (type == PacketType.Play.Server.SET_PASSENGERS) {
+            var pkt = new com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerSetPassengers(event);
+            boolean playerInPassengers = false;
+            for (int passengerId : pkt.getPassengers()) {
+                if (passengerId == player.entityID) {
+                    playerInPassengers = true;
+                    break;
+                }
+            }
+            if (playerInPassengers) {
+                currentVehicleId = pkt.getEntityId();
+            } else if (pkt.getEntityId() == currentVehicleId) {
+                currentVehicleId = -1;
+            }
+            pendingReset = true;
+        } else if (type == PacketType.Play.Server.RESPAWN || type == PacketType.Play.Server.JOIN_GAME) {
+            currentVehicleId = -1;
+            pendingReset = true;
+        } else if (type == PacketType.Play.Server.VEHICLE_MOVE
+                || type == PacketType.Play.Server.PLAYER_POSITION_AND_LOOK) {
+            pendingReset = true;
         } else if (type == PacketType.Play.Server.ENTITY_TELEPORT) {
-            if (isOursOrVehicle(new com.github.retrooper.packetevents.wrapper.play.server
-                    .WrapperPlayServerEntityTeleport(event).getEntityId())) reset();
+            int entityId = new com.github.retrooper.packetevents.wrapper.play.server
+                    .WrapperPlayServerEntityTeleport(event).getEntityId();
+            if (entityId == player.entityID || entityId == currentVehicleId) pendingReset = true;
         } else if (type == PacketType.Play.Server.ENTITY_POSITION_SYNC) {
-            if (isOursOrVehicle(new com.github.retrooper.packetevents.wrapper.play.server
-                    .WrapperPlayServerEntityPositionSync(event).getId())) reset();
+            int entityId = new com.github.retrooper.packetevents.wrapper.play.server
+                    .WrapperPlayServerEntityPositionSync(event).getId();
+            if (entityId == player.entityID || entityId == currentVehicleId) pendingReset = true;
         }
-    }
-
-    private boolean isOursOrVehicle(int entityId) {
-        if (entityId == player.entityID) return true;
-        Object riding = player.compensatedEntities.self.getRiding();
-        return riding != null && player.compensatedEntities.entityMap.get(entityId) == riding;
     }
 
     private void reset() {
@@ -62,6 +76,11 @@ public final class BoatClip extends Check implements PacketCheck {
     @Override
     public void onPacketReceive(PacketReceiveEvent event) {
         if (event.getPacketType() != PacketType.Play.Client.VEHICLE_MOVE) return;
+
+        if (pendingReset) {
+            pendingReset = false;
+            reset();
+        }
 
         Object riding = player.compensatedEntities.self.getRiding();
         if (riding == null) {

@@ -5,13 +5,15 @@ import ac.jester.anticheat.checks.Check;
 import ac.jester.anticheat.checks.CheckData;
 import ac.jester.anticheat.checks.type.PacketCheck;
 import ac.jester.anticheat.player.GrimPlayer;
-import ac.jester.anticheat.utils.data.packetentity.PacketEntityHook;
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.event.PacketSendEvent;
 import com.github.retrooper.packetevents.protocol.entity.data.EntityData;
+import com.github.retrooper.packetevents.protocol.entity.type.EntityTypes;
 import com.github.retrooper.packetevents.protocol.item.type.ItemTypes;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
+import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerDestroyEntities;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerEntityMetadata;
+import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerSpawnEntity;
 
 import java.util.List;
 
@@ -26,7 +28,8 @@ public final class AutoFish extends Check implements PacketCheck {
         return 9;
     }
 
-    private long lastBiteTime = 0L;
+    private volatile long lastBiteTime = 0L;
+    private volatile int ownHookEntityId = -1;
     private int minReactMs = 150;
 
     public AutoFish(GrimPlayer player) {
@@ -40,13 +43,41 @@ public final class AutoFish extends Check implements PacketCheck {
 
     @Override
     public void onPacketSend(PacketSendEvent event) {
-        if (BITING_META_INDEX < 0 || event.getPacketType() != PacketType.Play.Server.ENTITY_METADATA) return;
+        if (BITING_META_INDEX < 0) return;
 
-        WrapperPlayServerEntityMetadata meta = new WrapperPlayServerEntityMetadata(event);
-        if (!(player.compensatedEntities.entityMap.get(meta.getEntityId()) instanceof PacketEntityHook hook)
-                || hook.owner != player.entityID) {
+        var type = event.getPacketType();
+        if (type == PacketType.Play.Server.SPAWN_ENTITY) {
+            WrapperPlayServerSpawnEntity spawn = new WrapperPlayServerSpawnEntity(event);
+            if (spawn.getEntityType() == EntityTypes.FISHING_BOBBER && spawn.getData() == player.entityID) {
+                ownHookEntityId = spawn.getEntityId();
+                lastBiteTime = 0L;
+            }
             return;
         }
+
+        if (type == PacketType.Play.Server.DESTROY_ENTITIES) {
+            int hookId = ownHookEntityId;
+            if (hookId == -1) return;
+            for (int id : new WrapperPlayServerDestroyEntities(event).getEntityIds()) {
+                if (id == hookId) {
+                    ownHookEntityId = -1;
+                    lastBiteTime = 0L;
+                    break;
+                }
+            }
+            return;
+        }
+
+        if (type == PacketType.Play.Server.RESPAWN || type == PacketType.Play.Server.JOIN_GAME) {
+            ownHookEntityId = -1;
+            lastBiteTime = 0L;
+            return;
+        }
+
+        if (type != PacketType.Play.Server.ENTITY_METADATA) return;
+
+        WrapperPlayServerEntityMetadata meta = new WrapperPlayServerEntityMetadata(event);
+        if (meta.getEntityId() != ownHookEntityId) return;
 
         List<EntityData<?>> dataList = meta.getEntityMetadata();
         if (dataList == null) return;

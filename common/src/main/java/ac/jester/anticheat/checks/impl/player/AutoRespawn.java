@@ -15,9 +15,9 @@ import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerUp
 
 @CheckData(name = "AutoRespawn", description = "Sending respawn packet immediately after death")
 public final class AutoRespawn extends Check implements PacketCheck {
-    private long deathTime = 0L;
+    private volatile long deathTime = 0L;
     private int minRespawnMs = 300;
-    private boolean immediateRespawn = false;
+    private volatile boolean immediateRespawn = false;
 
     public AutoRespawn(GrimPlayer player) {
         super(player);
@@ -33,6 +33,12 @@ public final class AutoRespawn extends Check implements PacketCheck {
         if (event.getPacketType() == PacketType.Play.Server.JOIN_GAME) {
             WrapperPlayServerJoinGame join = new WrapperPlayServerJoinGame(event);
             immediateRespawn = !join.isRespawnScreenEnabled();
+            deathTime = 0L;
+            return;
+        }
+
+        if (event.getPacketType() == PacketType.Play.Server.RESPAWN) {
+            deathTime = 0L;
             return;
         }
 

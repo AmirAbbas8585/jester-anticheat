@@ -18,7 +18,7 @@ public final class AutoTotem extends Check implements PacketCheck {
     private static final int SLOT_OFFHAND_WINDOW = 45;
     private static final int BUTTON_SWAP_OFFHAND = 40;
 
-    private long lastTotemPopTime = 0L;
+    private volatile long lastTotemPopTime = 0L;
     private int minReactMs = 150;
     private int minConsecutive = 2;
     private int consecutiveFast = 0;
