@@ -71,12 +71,14 @@ public final class AttributeSwap extends Check implements PacketCheck {
         if (attackTick >= 0) {
             boolean inTime = tick - attackTick <= maxReturnTicks;
             if (inTime && slot == slotBeforeSwap && slotAtAttack != slotBeforeSwap) {
+                int fromSlot = slotBeforeSwap;
+                int attackSlot = slotAtAttack;
                 consecutive++;
                 resetSequence();
                 if (consecutive >= minConsecutive && player.isTickingReliablyFor(3)) {
                     flagAndAlert(String.format(
                             "swap %d->%d->attack->%d in <=%d tick(s), consecutive=%d ping=%dms",
-                            slotBeforeSwap, slotAtAttack, slot, maxReturnTicks,
+                            fromSlot, attackSlot, slot, maxReturnTicks,
                             consecutive, player.getTransactionPing()));
                     consecutive = 0;
                 }

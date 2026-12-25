@@ -6,12 +6,14 @@ import ac.jester.anticheat.checks.type.BlockPlaceCheck;
 import ac.jester.anticheat.player.GrimPlayer;
 import ac.jester.anticheat.utils.anticheat.update.BlockPlace;
 import com.github.retrooper.packetevents.protocol.player.GameMode;
+import com.github.retrooper.packetevents.protocol.potion.PotionTypes;
 import com.github.retrooper.packetevents.protocol.world.BlockFace;
 import com.github.retrooper.packetevents.util.Vector3i;
 
 @CheckData(name = "Tower", description = "Placing blocks under self while jumping faster than vanilla allows")
 public final class Tower extends BlockPlaceCheck {
     private long lastTowerPlace = 0L;
+    private Vector3i lastPlacedPos = null;
     private int minIntervalMs = 100;
     private int minConsecutive = 2;
     private int consecutiveFast = 0;
@@ -24,7 +26,12 @@ public final class Tower extends BlockPlaceCheck {
     public void onBlockPlace(BlockPlace place) {
         if (!place.isBlock) return;
         if (place.material == com.github.retrooper.packetevents.protocol.world.states.type.StateTypes.SCAFFOLDING) return;
-        if (player.gamemode == GameMode.CREATIVE) return;
+        if (player.gamemode == GameMode.CREATIVE || player.gamemode == GameMode.SPECTATOR) return;
+        if (player.isFlying || player.wasTouchingWater || player.wasTouchingLava || player.isClimbing
+                || player.compensatedEntities.self.hasPotionEffect(PotionTypes.LEVITATION)) {
+            consecutiveFast = 0;
+            return;
+        }
         if (!player.isTickingReliablyFor(3)) return;
 
         if (place.getFace() != BlockFace.UP) return;
@@ -41,6 +48,9 @@ public final class Tower extends BlockPlaceCheck {
                 && (placed.getY() == py || placed.getY() == py - 1);
 
         if (!sameColumn) return;
+
+        if (placed.equals(lastPlacedPos)) return;
+        lastPlacedPos = placed;
 
         long now = System.currentTimeMillis();
         long gap = now - lastTowerPlace;

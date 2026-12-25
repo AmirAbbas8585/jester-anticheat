@@ -4,8 +4,10 @@ import ac.grim.grimac.api.config.ConfigManager;
 import ac.jester.anticheat.checks.Check;
 import ac.jester.anticheat.checks.CheckData;
 import ac.jester.anticheat.checks.type.BlockBreakCheck;
+import ac.jester.anticheat.hooks.ExemptionProvider;
 import ac.jester.anticheat.player.GrimPlayer;
 import ac.jester.anticheat.utils.anticheat.update.BlockBreak;
+import ac.jester.anticheat.utils.nmsutil.BlockBreakSpeed;
 import com.github.retrooper.packetevents.protocol.player.DiggingAction;
 import com.github.retrooper.packetevents.protocol.player.GameMode;
 import com.github.retrooper.packetevents.util.Vector3i;
@@ -31,8 +33,10 @@ public final class PacketMine extends Check implements BlockBreakCheck {
 
     @Override
     public void onBlockBreak(BlockBreak blockBreak) {
-        if (player.gamemode == GameMode.CREATIVE) return;
+        if (player.gamemode == GameMode.CREATIVE || player.gamemode == GameMode.SPECTATOR) return;
         if (!player.isTickingReliablyFor(3)) return;
+        if (ExemptionProvider.safe().hasRecentCustomBlockBreak(player)) return;
+        if (BlockBreakSpeed.getBlockDamage(player, blockBreak.block) >= 1.0) return;
 
         Vector3i pos = blockBreak.position;
         long now = System.currentTimeMillis();
