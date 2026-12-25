@@ -53,7 +53,14 @@ public final class ConfigMigrator {
             new DefaultChange("messages.yml", 5, "brands-enabled", "%prefix% <white>ʙʀᴀɴᴅꜱ</white> <color:#a9c8ff>ᴇɴᴀʙʟᴇᴅ</color>"),
             new DefaultChange("messages.yml", 5, "brands-disabled", "%prefix% <white>ʙʀᴀɴᴅꜱ</white> <color:#ff5348>ᴅɪꜱᴀʙʟᴇᴅ</color>"),
             new DefaultChange("messages.yml", 5, "update-available", "%prefix% <yellow>A new version is available: <green>%latest%</green> <gray>(running <red>%current%</red>)"),
-            new DefaultChange("config.yml", 7, "prefix", "&#c19a6bᴊᴇꜱᴛᴇʀ &8»")
+            new DefaultChange("config.yml", 7, "prefix", "&#c19a6bᴊᴇꜱᴛᴇʀ &8»"),
+            new DefaultChange("config.yml", 8, "checks.PacketLimit.minimum-tps", 19.0),
+            new DefaultChange("config.yml", 8, "checks.TimerA.minimum-tps", 19.0),
+            new DefaultChange("config.yml", 8, "checks.AutoClickerB.minimum-tps", 19.5),
+            new DefaultChange("config.yml", 8, "checks.AirLiquidPlace.minimum-tps", 19.5),
+            new DefaultChange("config.yml", 8, "checks.FastBreak.minimum-tps", 19.5),
+            new DefaultChange("config.yml", 8, "checks.TransactionOrder.minimum-tps", 19.5),
+            new DefaultChange("config.yml", 8, "VeinMiner.max-bps", 5)
     );
 
     private ConfigMigrator() {
@@ -266,7 +273,7 @@ public final class ConfigMigrator {
                     out.append(m.group(1)).append(m.group(2)).append(": []\n");
                 } else {
                     out.append(m.group(1)).append(m.group(2)).append(":\n");
-                    String itemIndent = " ".repeat(indent + 4);
+                    String itemIndent = " ".repeat(indent + 2);
                     for (Object item : userList) {
                         out.append(itemIndent).append("- ").append(scalarToYaml(item)).append('\n');
                     }
@@ -275,7 +282,7 @@ public final class ConfigMigrator {
                     && !(userValue instanceof Map) && !(userValue instanceof List)) {
                 String comment = "";
                 int hash = findTrailingComment(inlineValue);
-                if (hash != -1) comment = "    " + inlineValue.substring(hash);
+                if (hash != -1) comment = "  " + inlineValue.substring(hash);
                 out.append(m.group(1)).append(m.group(2)).append(':').append(' ')
                         .append(scalarToYaml(userValue)).append(comment).append('\n');
             } else {

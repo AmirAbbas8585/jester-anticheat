@@ -1,77 +1,81 @@
-# Jester AntiCheat - Discord webhook
-# For help with webhooks: https://support.discord.com/hc/en-us/articles/228383668
-#
-# Run /jester testwebhook to verify your setup, and /jester reload after editing.
+# ==========================================
+#  Jester AntiCheat - Discord Webhooks
+#  Test: /jester testwebhook | Reload: /jester reload
+# ==========================================
 
-# Used by the plugin to update this file after an upgrade. Don't change it.
-config-version: 2
+# Internal version for automatic config updates. Do not edit.
+config-version: 3
+
+# ------------------------------------------
+# General
+# ------------------------------------------
 
 enabled: false
-# https://discord.com/api/webhooks/<id>/<token>
+# Discord webhook URL (https://discord.com/api/webhooks/<id>/<token>).
 webhook: ""
-# Set to true to bypass the webhook URL format check. This allows any valid
-# HTTPS URL (useful for proxies or forwarders).
+# Allow non-standard HTTPS webhook URLs (e.g. reverse proxies).
 disable-webhook-validation: false
-
-# Optional server label shown in the embed header and footer (useful on networks,
-# e.g. "Survival", "SMP-1", "Practice"). Leave blank to hide.
+# Optional server label shown in embed headers/footers (blank = hidden).
 server-name: ""
 
-# Custom sender name and avatar shown in Discord. Replace the URL to use your
-# own icon, or leave it blank ("") to use the webhook's own Discord icon.
+# Custom webhook sender name and avatar (leave avatar blank to use Discord's).
 webhook-username: "Jester AntiCheat"
 webhook-avatar-url: "https://cdn.discordapp.com/icons/1473310043238568089/8564e0a33089ba53a7b08ab7a06fd260.png?size=4096"
 
-# Embed layout:
-#   "fields"  - structured card with inline grid fields, VL bar and player head
-#   "compact" - classic single-block description using violation-content below
+# ------------------------------------------
+# Embed Appearance
+# ------------------------------------------
+
+# "fields" (structured card with VL bar & avatar) or "compact" (plain list).
 embed-style: "fields"
 embed-title: "⚠ %player% failed %check%"
 embed-color: "#C19A6B"
 show-player-head: true
 include-timestamp: true
-# Add the raw verbose line of the flag as a code block.
 include-verbose: true
-# Replaces backticks in values (like client brands) so they don't break
-# Discord's text formatting. Set to "`" to disable this replacement.
-backtick-replacement-char: "ˋ" # Defaults to U+02CB
+# Replaces backticks in dynamic values to prevent broken Discord markdown.
+backtick-replacement-char: "ˋ"
 
-# Settings for staff alert webhooks.
+# ------------------------------------------
+# Alert Webhooks
+# ------------------------------------------
+
 alert-webhook:
-    enabled: true
-    # Don't post alerts to Discord until the player reaches this VL (independent
-    # of in-game chat alerts).
-    min-vl: 1
-    # Minimum delay (ms) between Discord alerts for the same player and check.
-    # Helps prevent channel spam and Discord rate limits.
-    cooldown-ms: 3000
-    # Shift the embed accent color based on VL / max-violations progress.
-    dynamic-colors: true
-    color-low: "#C19A6B"
-    color-medium: "#F59E0B"
-    color-high: "#EF4444"
-    # Check names to skip posting to Discord (still alerts in-game).
-    ignored-checks: []
+  enabled: true
+  # Minimum VL required before posting to Discord.
+  min-vl: 1
+  # Per-player, per-check cooldown in milliseconds.
+  cooldown-ms: 3000
+  # Shift embed color based on VL / max-violations ratio.
+  dynamic-colors: true
+  color-low: "#C19A6B"
+  color-medium: "#F59E0B"
+  color-high: "#EF4444"
+  # Check names excluded from Discord alerts.
+  ignored-checks: []
 
-# Settings for punishment webhooks (fired when Jester runs a punishment command).
+# ------------------------------------------
+# Punishment Webhooks
+# ------------------------------------------
+
 punishment-webhook:
-    enabled: true
-    # Optional separate webhook URL for punishments. Leave blank to use the
-    # main webhook above.
-    webhook: ""
-    embed-title: "🔨 Punishment — %player%"
-    embed-color: "#DC2626"
-    # Optional Discord role ID to ping on punishments (e.g. "123456789012345678").
-    # Leave blank for no ping.
-    mention-role-id: ""
+  enabled: true
+  # Separate webhook URL for punishments (blank = use main webhook above).
+  webhook: ""
+  embed-title: "🔨 Punishment — %player%"
+  embed-color: "#DC2626"
+  # Optional Discord role ID to ping on punishment (blank = no ping).
+  mention-role-id: ""
+
+# ------------------------------------------
+# Compact Format
+# ------------------------------------------
 
 # Used only when embed-style is set to "compact".
-# %player% and %brand% are wrapped in backticks (`) so special characters
-# can't break the formatting.
 violation-content:
-    - "**Player**: `%player%`"
-    - "**Check**: %check% (%violations%/%max_violations%)"
-    - "**Client Version**: %version%"
-    - "**Brand**: `%brand%`"
-    - "**Ping**: %ping%ms"
-    - "**TPS**: %tps%"
+  - "**Player**: `%player%`"
+  - "**Check**: %check% (%violations%/%max_violations%)"
+  - "**Client Version**: %version%"
+  - "**Brand**: `%brand%`"
+  - "**Ping**: %ping%ms"
+  - "**TPS**: %tps%"

@@ -1,81 +1,73 @@
-# Jester AntiCheat messages
-#
-# Everything the plugin says to players and staff. Settings are in config.yml.
-# You can use MiniMessage (<color:#rrggbb>, <bold>, <click:...>) and & codes
-# (&7, &#rrggbb). %prefix% comes from config.yml. Run /jester reload after editing.
+# ==========================================
+#  Jester AntiCheat - Messages
+#  Supports MiniMessage and & / &#rrggbb codes.
+#  Reload: /jester reload
+# ==========================================
 
-# Used by the plugin to update this file after an upgrade. Don't change it.
-config-version: 5
+# Internal version for automatic config updates. Do not edit.
+config-version: 6
 
-# ----------------------------------------------------------------------------
-#  Alerts
-# ----------------------------------------------------------------------------
+# ------------------------------------------
+# Alerts
+# ------------------------------------------
 
-# The alert line. Placeholders: %prefix% %player% %check_name% %vl% %ping% %verbose%
-# Hovering shows the details below, clicking teleports to the player.
+# Placeholders: %prefix% %player% %check_name% %vl% %ping% %verbose%
 alerts-format: '%prefix% <color:#9ec5fe>%player%</color> <color:#9ca3af>failed</color> <color:#e07a7a>%check_name%</color> <color:#5a6270>[</color><color:#d4a373>x%vl%</color> <color:#5a6270>|</color> <color:#9ca3af>%ping%ms</color><color:#5a6270>]</color>'
-# Alerts forwarded from another server on the network.
 alerts-format-proxy: '%prefix% <color:#5a6270>[</color><color:#e6c280>ᴘʀᴏxʏ</color><color:#5a6270>]</color> <color:#9ec5fe>%player%</color> <color:#9ca3af>failed</color> <color:#e07a7a>%check_name%</color> <color:#5a6270>[</color><color:#d4a373>x%vl%</color><color:#5a6270>]</color>'
 experimental-symbol: ''
 
-# The tooltip when staff hover over an alert. One line per entry: remove,
-# reorder or add lines freely. '' is an empty line.
+# Hover tooltip on alerts.
 # Placeholders: %player% %brand% %client_version% %check_name% %vl% %max_vl%
-#   %ping% %tps% %x% %y% %z% %gamemode% %info% %verbose%
-# %info% is a short explanation of why this flag fired.
+#               %ping% %tps% %x% %y% %z% %gamemode% %info% %verbose%
 alert-hover:
-    - '<color:#d4a373>•</color> <color:#9ca3af>Player:</color> <color:#9ec5fe>%player%</color>'
-    - '<color:#d4a373>•</color> <color:#9ca3af>Brand:</color> <color:#e5e7eb>%brand%</color> <color:#5a6270>(</color><color:#d4a373>%client_version%</color><color:#5a6270>)</color>'
-    - '<color:#d4a373>•</color> <color:#9ca3af>Check:</color> <color:#e07a7a>%check_name%</color>'
-    - '<color:#d4a373>•</color> <color:#9ca3af>Violations:</color> <color:#e07a7a>x%vl%</color> <color:#5a6270>/</color> <color:#d4a373>%max_vl%</color>'
-    - '<color:#d4a373>•</color> <color:#9ca3af>Ping:</color> <color:#e5e7eb>%ping%ms</color>  <color:#9ca3af>TPS:</color> <color:#e5e7eb>%tps%</color>'
-    - '<color:#d4a373>•</color> <color:#9ca3af>Position:</color> <color:#e5e7eb>%x%, %y%, %z%</color> <color:#5a6270>(</color><color:#9ca3af>%gamemode%</color><color:#5a6270>)</color>'
-    - ''
-    - '<color:#9ca3af>Info:</color> <color:#e5e7eb>%info%</color>'
-    - '<color:#9ca3af>Verbose:</color> <color:#9ec5fe>%verbose%</color>'
-    - ''
-    - '<color:#d4a373>•</color> <color:#9ca3af>Click to teleport</color>'
+  - '<color:#d4a373>•</color> <color:#9ca3af>Player:</color> <color:#9ec5fe>%player%</color>'
+  - '<color:#d4a373>•</color> <color:#9ca3af>Brand:</color> <color:#e5e7eb>%brand%</color> <color:#5a6270>(</color><color:#d4a373>%client_version%</color><color:#5a6270>)</color>'
+  - '<color:#d4a373>•</color> <color:#9ca3af>Check:</color> <color:#e07a7a>%check_name%</color>'
+  - '<color:#d4a373>•</color> <color:#9ca3af>Violations:</color> <color:#e07a7a>x%vl%</color> <color:#5a6270>/</color> <color:#d4a373>%max_vl%</color>'
+  - '<color:#d4a373>•</color> <color:#9ca3af>Ping:</color> <color:#e5e7eb>%ping%ms</color>  <color:#9ca3af>TPS:</color> <color:#e5e7eb>%tps%</color>'
+  - '<color:#d4a373>•</color> <color:#9ca3af>Position:</color> <color:#e5e7eb>%x%, %y%, %z%</color> <color:#5a6270>(</color><color:#9ca3af>%gamemode%</color><color:#5a6270>)</color>'
+  - ''
+  - '<color:#9ca3af>Info:</color> <color:#e5e7eb>%info%</color>'
+  - '<color:#9ca3af>Verbose:</color> <color:#9ec5fe>%verbose%</color>'
+  - ''
+  - '<color:#d4a373>•</color> <color:#9ca3af>Click to teleport</color>'
 
-# Feedback for /jester alerts, verbose and brands.
 alerts-enabled: '%prefix% <color:#e5e7eb>ᴀʟᴇʀᴛꜱ</color> <color:#86c79a>ᴇɴᴀʙʟᴇᴅ</color>'
 alerts-disabled: '%prefix% <color:#e5e7eb>ᴀʟᴇʀᴛꜱ</color> <color:#e07a7a>ᴅɪꜱᴀʙʟᴇᴅ</color>'
 verbose-enabled: '%prefix% <color:#e5e7eb>ᴠᴇʀʙᴏꜱᴇ</color> <color:#86c79a>ᴇɴᴀʙʟᴇᴅ</color>'
 verbose-disabled: '%prefix% <color:#e5e7eb>ᴠᴇʀʙᴏꜱᴇ</color> <color:#e07a7a>ᴅɪꜱᴀʙʟᴇᴅ</color>'
 brands-enabled: '%prefix% <color:#e5e7eb>ʙʀᴀɴᴅꜱ</color> <color:#86c79a>ᴇɴᴀʙʟᴇᴅ</color>'
 brands-disabled: '%prefix% <color:#e5e7eb>ʙʀᴀɴᴅꜱ</color> <color:#e07a7a>ᴅɪꜱᴀʙʟᴇᴅ</color>'
-
-# Shown to staff with brand alerts on when someone joins.
 client-brand-format: '%prefix% <color:#9ec5fe>%player%</color> <color:#9ca3af>joined using</color> <color:#e5e7eb>%brand%</color>'
 
-# ----------------------------------------------------------------------------
-#  Commands
-# ----------------------------------------------------------------------------
+# ------------------------------------------
+# Commands
+# ------------------------------------------
 
-# /jester help, one line per entry.
 help:
-    - '%prefix% <color:#5a6270>━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</color>'
-    - '%prefix% <color:#d4a373><bold>ᴊᴇꜱᴛᴇʀ ᴀɴᴛɪᴄʜᴇᴀᴛ</bold></color> <color:#5a6270>—</color> <color:#e5e7eb>ᴄᴏᴍᴍᴀɴᴅ ʀᴇꜰᴇʀᴇɴᴄᴇ</color>'
-    - '%prefix% <color:#5a6270>━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</color>'
-    - '%prefix% <color:#9ec5fe>/jester alerts</color> <color:#5a6270>—</color> <color:#9ca3af>Toggle violation alerts</color>'
-    - '%prefix% <color:#9ec5fe>/jester verbose</color> <color:#5a6270>—</color> <color:#9ca3af>Toggle verbose alerts</color>'
-    - '%prefix% <color:#9ec5fe>/jester violations <player></color> <color:#5a6270>—</color> <color:#9ca3af>Per-check VL breakdown</color>'
-    - '%prefix% <color:#9ec5fe>/jester info <player></color> <color:#5a6270>—</color> <color:#9ca3af>Detailed player state</color>'
-    - '%prefix% <color:#9ec5fe>/jester cps <player></color> <color:#5a6270>—</color> <color:#9ca3af>Show click-per-second info</color>'
-    - '%prefix% <color:#9ec5fe>/jester history <player></color> <color:#5a6270>—</color> <color:#9ca3af>Violation history log</color>'
-    - '%prefix% <color:#9ec5fe>/jester logs <player></color> <color:#5a6270>—</color> <color:#9ca3af>Open violation log GUI</color>'
-    - '%prefix% <color:#9ec5fe>/jester freeze <player></color> <color:#5a6270>—</color> <color:#9ca3af>Toggle freeze on a player</color>'
-    - '%prefix% <color:#9ec5fe>/jester setback <player></color> <color:#5a6270>—</color> <color:#9ca3af>Manually setback a player</color>'
-    - '%prefix% <color:#9ec5fe>/jester tp <player></color> <color:#5a6270>—</color> <color:#9ca3af>Teleport to a player</color>'
-    - '%prefix% <color:#9ec5fe>/jester spectate <player></color> <color:#5a6270>—</color> <color:#9ca3af>Spectate a player</color>'
-    - '%prefix% <color:#9ec5fe>/jester clearviolations <player></color> <color:#5a6270>—</color> <color:#9ca3af>Clear all violations</color>'
-    - '%prefix% <color:#9ec5fe>/jester stats</color> <color:#5a6270>—</color> <color:#9ca3af>Server-wide anticheat statistics</color>'
-    - '%prefix% <color:#9ec5fe>/jester perf</color> <color:#5a6270>—</color> <color:#9ca3af>Performance metrics</color>'
-    - '%prefix% <color:#9ec5fe>/jester testwebhook</color> <color:#5a6270>—</color> <color:#9ca3af>Test Discord webhook setup</color>'
-    - '%prefix% <color:#9ec5fe>/jester reload</color> <color:#5a6270>—</color> <color:#9ca3af>Reload configuration</color>'
-    - '%prefix% <color:#9ec5fe>/jester debug <player></color> <color:#5a6270>—</color> <color:#9ca3af>Toggle debug mode for player</color>'
-    - '%prefix% <color:#9ec5fe>/jester list</color> <color:#5a6270>—</color> <color:#9ca3af>List tracked players</color>'
-    - '%prefix% <color:#9ec5fe>/jester version</color> <color:#5a6270>—</color> <color:#9ca3af>Plugin version info</color>'
-    - '%prefix% <color:#5a6270>━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</color>'
+  - '%prefix% <color:#5a6270>━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</color>'
+  - '%prefix% <color:#d4a373><bold>ᴊᴇꜱᴛᴇʀ ᴀɴᴛɪᴄʜᴇᴀᴛ</bold></color> <color:#5a6270>—</color> <color:#e5e7eb>ᴄᴏᴍᴍᴀɴᴅ ʀᴇꜰᴇʀᴇɴᴄᴇ</color>'
+  - '%prefix% <color:#5a6270>━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</color>'
+  - '%prefix% <color:#9ec5fe>/jester alerts</color> <color:#5a6270>—</color> <color:#9ca3af>Toggle violation alerts</color>'
+  - '%prefix% <color:#9ec5fe>/jester verbose</color> <color:#5a6270>—</color> <color:#9ca3af>Toggle verbose alerts</color>'
+  - '%prefix% <color:#9ec5fe>/jester violations <player></color> <color:#5a6270>—</color> <color:#9ca3af>Per-check VL breakdown</color>'
+  - '%prefix% <color:#9ec5fe>/jester info <player></color> <color:#5a6270>—</color> <color:#9ca3af>Detailed player state</color>'
+  - '%prefix% <color:#9ec5fe>/jester cps <player></color> <color:#5a6270>—</color> <color:#9ca3af>Show click-per-second info</color>'
+  - '%prefix% <color:#9ec5fe>/jester history <player></color> <color:#5a6270>—</color> <color:#9ca3af>Violation history log</color>'
+  - '%prefix% <color:#9ec5fe>/jester logs <player></color> <color:#5a6270>—</color> <color:#9ca3af>Open violation log GUI</color>'
+  - '%prefix% <color:#9ec5fe>/jester freeze <player></color> <color:#5a6270>—</color> <color:#9ca3af>Toggle freeze on a player</color>'
+  - '%prefix% <color:#9ec5fe>/jester setback <player></color> <color:#5a6270>—</color> <color:#9ca3af>Manually setback a player</color>'
+  - '%prefix% <color:#9ec5fe>/jester tp <player></color> <color:#5a6270>—</color> <color:#9ca3af>Teleport to a player</color>'
+  - '%prefix% <color:#9ec5fe>/jester spectate <player></color> <color:#5a6270>—</color> <color:#9ca3af>Spectate a player</color>'
+  - '%prefix% <color:#9ec5fe>/jester clearviolations <player></color> <color:#5a6270>—</color> <color:#9ca3af>Clear all violations</color>'
+  - '%prefix% <color:#9ec5fe>/jester stats</color> <color:#5a6270>—</color> <color:#9ca3af>Server-wide anticheat statistics</color>'
+  - '%prefix% <color:#9ec5fe>/jester perf</color> <color:#5a6270>—</color> <color:#9ca3af>Performance metrics</color>'
+  - '%prefix% <color:#9ec5fe>/jester testwebhook</color> <color:#5a6270>—</color> <color:#9ca3af>Test Discord webhook setup</color>'
+  - '%prefix% <color:#9ec5fe>/jester reload</color> <color:#5a6270>—</color> <color:#9ca3af>Reload configuration</color>'
+  - '%prefix% <color:#9ec5fe>/jester debug <player></color> <color:#5a6270>—</color> <color:#9ca3af>Toggle debug mode for player</color>'
+  - '%prefix% <color:#9ec5fe>/jester list</color> <color:#5a6270>—</color> <color:#9ca3af>List tracked players</color>'
+  - '%prefix% <color:#9ec5fe>/jester version</color> <color:#5a6270>—</color> <color:#9ca3af>Plugin version info</color>'
+  - '%prefix% <color:#5a6270>━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</color>'
 
 reloading: '%prefix% <color:#9ca3af>Reloading config...</color>'
 reloaded: '%prefix% <color:#86c79a>Config has been reloaded.</color>'
@@ -99,38 +91,35 @@ clearviolations-success: '%prefix% <color:#9ca3af>Cleared</color> <color:#d4a373
 
 freeze-frozen: '%prefix% <color:#9ec5fe>%player%</color> <color:#9ca3af>has been</color> <color:#e07a7a>frozen</color><color:#9ca3af>.</color>'
 freeze-unfrozen: '%prefix% <color:#9ec5fe>%player%</color> <color:#9ca3af>has been</color> <color:#86c79a>unfrozen</color><color:#9ca3af>.</color>'
-# Sent to the frozen player.
 freeze-target-notify: '%prefix% <color:#e07a7a>You have been</color> <color:#e5e7eb>frozen</color> <color:#e07a7a>by a staff member. Do not log out.</color>'
 freeze-target-unfreeze: '%prefix% <color:#86c79a>You have been</color> <color:#e5e7eb>unfrozen</color><color:#86c79a>.</color>'
 
-# /jester spectate
 spectate-return: '<click:run_command:/jester stopspectating><hover:show_text:"/jester stopspectating">%prefix% <color:#d4a373>Click here to return to your previous location</color></hover></click>'
 cannot-spectate-return: '%prefix% <color:#e07a7a>You can only do this after spectating a player.</color>'
 spectate-teleport-failed: '%prefix% <color:#e07a7a>Could not teleport to that player, try again.</color>'
 
-# /jester profile
 profile:
-    - '<color:#5a6270>━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</color>'
-    - '%prefix% <color:#e5e7eb>Profile for</color> <color:#9ec5fe>%player%</color>'
-    - ''
-    - '<color:#d4a373>•</color> <color:#9ca3af>Ping:</color> <color:#e5e7eb>%ping%ms</color>'
-    - '<color:#d4a373>•</color> <color:#9ca3af>Version:</color> <color:#e5e7eb>%version%</color>'
-    - '<color:#d4a373>•</color> <color:#9ca3af>Client Brand:</color> <color:#e5e7eb>%brand%</color>'
-    - '<color:#d4a373>•</color> <color:#9ca3af>H-Sensitivity:</color> <color:#d4a373>%h_sensitivity%%</color>'
-    - '<color:#d4a373>•</color> <color:#9ca3af>V-Sensitivity:</color> <color:#d4a373>%v_sensitivity%%</color>'
-    - '<color:#d4a373>•</color> <color:#9ca3af>FastMath:</color> <color:#e5e7eb>%fast_math%</color>'
-    - '<color:#5a6270>━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</color>'
+  - '<color:#5a6270>━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</color>'
+  - '%prefix% <color:#e5e7eb>Profile for</color> <color:#9ec5fe>%player%</color>'
+  - ''
+  - '<color:#d4a373>•</color> <color:#9ca3af>Ping:</color> <color:#e5e7eb>%ping%ms</color>'
+  - '<color:#d4a373>•</color> <color:#9ca3af>Version:</color> <color:#e5e7eb>%version%</color>'
+  - '<color:#d4a373>•</color> <color:#9ca3af>Client Brand:</color> <color:#e5e7eb>%brand%</color>'
+  - '<color:#d4a373>•</color> <color:#9ca3af>H-Sensitivity:</color> <color:#d4a373>%h_sensitivity%%</color>'
+  - '<color:#d4a373>•</color> <color:#9ca3af>V-Sensitivity:</color> <color:#d4a373>%v_sensitivity%%</color>'
+  - '<color:#d4a373>•</color> <color:#9ca3af>FastMath:</color> <color:#e5e7eb>%fast_math%</color>'
+  - '<color:#5a6270>━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</color>'
 
-# ----------------------------------------------------------------------------
-#  History and logs
-# ----------------------------------------------------------------------------
+# ------------------------------------------
+# History & Logs
+# ------------------------------------------
 
 jester-history-load-failure: '%prefix% <color:#e07a7a>History subsystem failed to load. Check console for errors.</color>'
 jester-history-disabled: '%prefix% <color:#e07a7a>History subsystem is disabled.</color>'
 # Placeholders: %prefix% %player% %page% %maxPages%
 jester-history-header: '%prefix% <color:#9ca3af>Showing logs for</color> <color:#9ec5fe>%player%</color> <color:#5a6270>(</color><color:#d4a373>%page%</color><color:#5a6270>/</color><color:#d4a373>%maxPages%</color><color:#5a6270>)</color>'
 # Placeholders: %prefix% %jester_version% %client_brand% %client_version%
-#   %server_version% %check% %vl% %verbose% %timeago% %server%
+#               %server_version% %check% %vl% %verbose% %timeago% %server%
 jester-history-entry: '%prefix% <color:#5a6270>[</color><color:#e5e7eb>%server%</color><color:#5a6270>]</color> <color:#9ca3af>failed</color> <color:#e07a7a>%check%</color> <color:#5a6270>(</color><color:#d4a373>x%vl%</color><color:#5a6270>)</color> <color:#9ca3af>%verbose%</color> <color:#5a6270>(</color><color:#d4a373>%timeago% ago</color><color:#5a6270>)</color>'
 logs-unavailable: '%prefix% <color:#e07a7a>Log GUI unavailable — make sure the database is enabled.</color>'
 
@@ -139,27 +128,24 @@ upload-log-start: '%prefix% <color:#9ca3af>Uploading log... please wait.</color>
 upload-log-not-found: '%prefix% <color:#e07a7a>Unable to find that log.</color>'
 upload-log-upload-failure: '%prefix% <color:#e07a7a>Something went wrong while uploading. See console for details.</color>'
 
-# ----------------------------------------------------------------------------
-#  Discord webhook (/jester testwebhook) - settings are in discord.yml
-# ----------------------------------------------------------------------------
+# ------------------------------------------
+# Discord Webhook
+# ------------------------------------------
 
 webhook-not-enabled: '%prefix% <color:#e07a7a>Discord webhooks are not enabled. Set enabled: true and a webhook URL in discord.yml.</color>'
-# Text sent to Discord by /jester testwebhook.
 webhook-test-message: 'Jester AntiCheat webhook test'
 webhook-test-succeeded: '%prefix% <color:#86c79a>Discord webhook test succeeded.</color>'
 webhook-test-failed: '%prefix% <color:#e07a7a>Discord webhook test failed. See console for details.</color>'
 
-# ----------------------------------------------------------------------------
-#  Other
-# ----------------------------------------------------------------------------
+# ------------------------------------------
+# Updates & Disconnects
+# ------------------------------------------
 
-# Shown to staff with update-checker.notify-permission when a new version
-# is out. Placeholders: %latest% %current%
+# Placeholders: %latest% %current%
 update-available: '%prefix% <color:#e6c280>New update available:</color> <color:#86c79a>%latest%</color> <color:#5a6270>(</color><color:#9ca3af>running</color> <color:#d4a373>%current%</color><color:#5a6270>)</color>'
 
-# Kick messages.
 disconnect:
-    timeout: "<lang:disconnect.timeout>"
-    closed: "<lang:disconnect.timeout>"
-    error: "<color:#e07a7a>An error occurred whilst processing packets. Please contact the administrators.</color>"
-    blacklisted-forge: "<color:#e07a7a>Your Forge version is blacklisted due to inbuilt reach hacks.</color><newline><color:#d4a373>Affected versions: 1.18.2 – 1.19.3</color><newline><newline><color:#9ca3af>See: https://github.com/MinecraftForge/MinecraftForge/issues/9309</color>"
+  timeout: "<lang:disconnect.timeout>"
+  closed: "<lang:disconnect.timeout>"
+  error: "<color:#e07a7a>An error occurred whilst processing packets. Please contact the administrators.</color>"
+  blacklisted-forge: "<color:#e07a7a>Your Forge version is blacklisted due to inbuilt reach hacks.</color><newline><color:#d4a373>Affected versions: 1.18.2 – 1.19.3</color><newline><newline><color:#9ca3af>See: https://github.com/MinecraftForge/MinecraftForge/issues/9309</color>"
