@@ -10,6 +10,7 @@ import com.github.retrooper.packetevents.protocol.player.ClientVersion;
 import com.github.retrooper.packetevents.protocol.world.BlockFace;
 import com.github.retrooper.packetevents.protocol.world.states.WrappedBlockState;
 import com.github.retrooper.packetevents.protocol.world.states.enums.Type;
+import com.github.retrooper.packetevents.protocol.world.states.type.StateType;
 
 public class DynamicChest implements CollisionFactory {
     public CollisionBox fetch(GrimPlayer player, ClientVersion version, WrappedBlockState chest, int x, int y, int z) {
@@ -30,27 +31,15 @@ public class DynamicChest implements CollisionFactory {
             }
         }
 
-        if (chest.getFacing() == BlockFace.EAST || chest.getFacing() == BlockFace.WEST) {
-            WrappedBlockState westState = player.compensatedWorld.getBlock(x - 1, y, z);
-
-            if (westState.getType() == chest.getType()) {
-                return new HexCollisionBox(0.0D, 0.0D, 1.0D, 15.0D, 14.0D, 15.0D);
-            }
-
-            WrappedBlockState eastState = player.compensatedWorld.getBlock(x + 1, y, z);
-            if (eastState.getType() == chest.getType()) {
-                return new HexCollisionBox(1.0D, 0.0D, 1.0D, 16.0D, 14.0D, 15.0D);
-            }
-        } else {
-            WrappedBlockState northState = player.compensatedWorld.getBlock(x, y, z - 1);
-            if (northState.getType() == chest.getType()) {
-                return new HexCollisionBox(1.0D, 0.0D, 0.0D, 15.0D, 14.0D, 15.0D);
-            }
-
-            WrappedBlockState southState = player.compensatedWorld.getBlock(x, y, z + 1);
-            if (southState.getType() == chest.getType()) {
-                return new HexCollisionBox(1.0D, 0.0D, 1.0D, 15.0D, 14.0D, 16.0D);
-            }
+        StateType type = chest.getType();
+        if (player.compensatedWorld.getBlockType(x, y, z - 1) == type) {
+            return new HexCollisionBox(1.0D, 0.0D, 0.0D, 15.0D, 14.0D, 15.0D);
+        } else if (player.compensatedWorld.getBlockType(x, y, z + 1) == type) {
+            return new HexCollisionBox(1.0D, 0.0D, 1.0D, 15.0D, 14.0D, 16.0D);
+        } else if (player.compensatedWorld.getBlockType(x - 1, y, z) == type) {
+            return new HexCollisionBox(0.0D, 0.0D, 1.0D, 15.0D, 14.0D, 15.0D);
+        } else if (player.compensatedWorld.getBlockType(x + 1, y, z) == type) {
+            return new HexCollisionBox(1.0D, 0.0D, 1.0D, 16.0D, 14.0D, 15.0D);
         }
 
         return new HexCollisionBox(1.0D, 0.0D, 1.0D, 15.0D, 14.0D, 15.0D);

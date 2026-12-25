@@ -1,6 +1,7 @@
 package ac.jester.anticheat.utils.collisions;
 
 import ac.jester.anticheat.player.GrimPlayer;
+import ac.jester.anticheat.utils.collisions.blocks.DynamicChorusPlant;
 import ac.jester.anticheat.utils.collisions.blocks.connecting.DynamicHitboxFence;
 import ac.jester.anticheat.utils.collisions.blocks.connecting.DynamicHitboxPane;
 import ac.jester.anticheat.utils.collisions.blocks.connecting.DynamicHitboxWall;
@@ -448,6 +449,12 @@ public enum HitboxData implements HitBoxFactory {
 
     COCOA_BEANS((player, item, version, data, isTargetBlock, x, y, z) ->
             CollisionData.getCocoa(version, data.getAge(), data.getFacing()), StateTypes.COCOA),
+
+    CHORUS_PLANT((player, item, version, data, isTargetBlock, x, y, z) ->
+            version.isNewerThanOrEquals(ClientVersion.V_1_9) && version.isOlderThanOrEquals(ClientVersion.V_1_12_2)
+                    ? DynamicChorusPlant.getLegacyHitbox(player, version, x, y, z)
+                    : CollisionData.getRawData(StateTypes.CHORUS_PLANT).fetch(player, version, data, x, y, z),
+            StateTypes.CHORUS_PLANT),
 
     REDSTONE_WIRE(NoCollisionBox.INSTANCE, StateTypes.REDSTONE_WIRE),
 
