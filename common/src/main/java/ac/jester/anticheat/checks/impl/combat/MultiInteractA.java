@@ -10,6 +10,7 @@ import com.github.retrooper.packetevents.protocol.packettype.PacketType;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientAttack;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientInteractEntity;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientSpectateEntity;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 
@@ -19,6 +20,7 @@ public class MultiInteractA extends Check implements PostPredictionCheck {
     private int lastEntity;
     private boolean lastSneaking;
     private boolean hasInteracted = false;
+    private boolean hasInteractedWithSneak = false;
     private int consecutiveBadTicks = 0;
     private static final int MIN_CONSECUTIVE = 2;
 
@@ -30,29 +32,32 @@ public class MultiInteractA extends Check implements PostPredictionCheck {
     public void onPacketReceive(PacketReceiveEvent event) {
         if (event.getPacketType() == PacketType.Play.Client.INTERACT_ENTITY) {
             WrapperPlayClientInteractEntity packet = new WrapperPlayClientInteractEntity(event);
-            onInteract(event, packet.getEntityId(), packet.isSneaking().orElse(false));
+            onInteract(event, packet.getEntityId(), packet.isSneaking().orElse(null));
         }
 
         if (event.getPacketType() == PacketType.Play.Client.ATTACK) {
             WrapperPlayClientAttack packet = new WrapperPlayClientAttack(event);
-            onInteract(event, packet.getEntityId(), lastSneaking);
+            onInteract(event, packet.getEntityId(), null);
         }
 
         if (event.getPacketType() == PacketType.Play.Client.SPECTATE_ENTITY) {
             WrapperPlayClientSpectateEntity packet = new WrapperPlayClientSpectateEntity(event);
             if (!packet.hasEntityId()) return;
-            onInteract(event, packet.getEntityId(), lastSneaking);
+            onInteract(event, packet.getEntityId(), null);
         }
 
         if (!player.cameraEntity.isSelf() || isTickPacket(event.getPacketType())) {
             hasInteracted = false;
+            hasInteractedWithSneak = false;
         }
     }
 
-    private void onInteract(PacketReceiveEvent event, int entity, boolean sneaking) {
-        if (hasInteracted && (entity != lastEntity || sneaking != lastSneaking)) {
+    private void onInteract(PacketReceiveEvent event, int entity, @Nullable Boolean sneaking) {
+        boolean isSneaking = hasInteractedWithSneak && sneaking != null ? sneaking : lastSneaking;
+
+        if (hasInteracted && (entity != lastEntity || isSneaking != lastSneaking)) {
             String verbose = "lastEntity=" + lastEntity + ", entity=" + entity
-                    + ", lastSneaking=" + lastSneaking + ", sneaking=" + sneaking
+                    + ", lastSneaking=" + lastSneaking + ", sneaking=" + isSneaking
                     + ", consecutive=" + (consecutiveBadTicks + 1);
             if (!player.canSkipTicks()) {
                 consecutiveBadTicks++;
@@ -71,7 +76,10 @@ public class MultiInteractA extends Check implements PostPredictionCheck {
         }
 
         lastEntity = entity;
-        lastSneaking = sneaking;
+        if (sneaking != null) {
+            lastSneaking = sneaking;
+            hasInteractedWithSneak = true;
+        }
         hasInteracted = true;
     }
 

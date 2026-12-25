@@ -189,6 +189,7 @@ public class CheckManager {
                 .put(NukerA.class, new NukerA(player))
                 .put(PacketEntityReplication.class, new PacketEntityReplication(player))
                 .put(PacketChangeGameState.class, new PacketChangeGameState(player))
+                .put(CrashF.class, new CrashF(player))
                 .put(CompensatedInventory.class, player.inventory)
                 .put(PacketPlayerAbilities.class, new PacketPlayerAbilities(player))
                 .put(PacketWorldBorder.class, new PacketWorldBorder(player))
@@ -237,7 +238,6 @@ public class CheckManager {
                 .put(CrashB.class, new CrashB(player))
                 .put(CrashD.class, new CrashD(player))
                 .put(CrashE.class, new CrashE(player))
-                .put(CrashF.class, new CrashF(player))
                 .put(CrashH.class, new CrashH(player))
                 .put(CrashI.class, new CrashI(player));
         packetChecksBuilder.put(SetbackBlocker.class, new SetbackBlocker(player));

@@ -357,7 +357,8 @@ public class CompensatedInventory extends Check implements PacketCheck {
             if (items.getWindowId() == 0) {
                 player.latencyUtils.addRealTimeTask(player.lastTransactionSent.get(), () -> {
                     if (!isPacketInventoryActive) return;
-                    for (int i = 0; i < slots.size(); i++) {
+                    int trackedSlots = Math.min(slots.size(), inventory.getSlots().size());
+                    for (int i = 0; i < trackedSlots; i++) {
                         inventory.getSlot(i).set(slots.get(i));
                     }
                     if (items.getCarriedItem().isPresent()) {

@@ -40,10 +40,16 @@ public final class PacketOrderProcessor extends Check implements PacketCheck {
     private boolean startingToGlide;
     private boolean jumpingWithMount;
     private boolean stabbing;
+    private boolean teleported;
 
     @Override
     public void onPacketReceive(PacketReceiveEvent event) {
         final PacketTypeCommon packetType = event.getPacketType();
+
+        if (player.packetStateData.lastPacketWasTeleport && player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_26_3)
+                && (packetType == PacketType.Play.Client.TELEPORT_CONFIRM || packetType == PacketType.Play.Client.PLAYER_POSITION_AND_ROTATION)) {
+            teleported = true;
+        }
 
         if (packetType == PacketType.Play.Client.CLIENT_STATUS && event.getServerVersion().isOlderThan(ServerVersion.V_1_12)) {
             if (new WrapperPlayClientClientStatus(event).getAction() == WrapperPlayClientClientStatus.Action.OPEN_INVENTORY_ACHIEVEMENT) {
@@ -68,7 +74,11 @@ public final class PacketOrderProcessor extends Check implements PacketCheck {
                 case SWAP_ITEM_WITH_OFFHAND -> swapping = true;
                 case DROP_ITEM, DROP_ITEM_STACK -> dropping = true;
                 case RELEASE_USE_ITEM -> releasing = true;
-                case FINISHED_DIGGING, CANCELLED_DIGGING, START_DIGGING -> digging = true;
+                case CANCELLED_DIGGING -> digging |= !teleported;
+                case FINISHED_DIGGING, START_DIGGING -> {
+                    digging = true;
+                    teleported = false;
+                }
                 case STAB -> stabbing = true;
             }
         }
@@ -140,6 +150,7 @@ public final class PacketOrderProcessor extends Check implements PacketCheck {
             startingToGlide = false;
             jumpingWithMount = false;
             stabbing = false;
+            teleported = false;
         }
     }
 

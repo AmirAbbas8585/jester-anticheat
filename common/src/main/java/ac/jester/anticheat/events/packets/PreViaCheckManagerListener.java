@@ -21,6 +21,8 @@ public final class PreViaCheckManagerListener extends PacketListenerAbstract {
         GrimPlayer player = GrimAPI.INSTANCE.getPlayerDataManager().getPlayer(event.getUser());
         if (player == null) return;
 
+        if (CheckManagerListener.isNonVanillaPluginMessage(event)) return;
+
         player.checkManager.onPreViaPacketReceive(event);
     }
 

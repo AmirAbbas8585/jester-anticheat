@@ -41,6 +41,7 @@ import com.github.retrooper.packetevents.util.Vector3d;
 import com.github.retrooper.packetevents.util.Vector3f;
 import com.github.retrooper.packetevents.util.Vector3i;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
+import com.github.retrooper.packetevents.wrapper.configuration.client.WrapperConfigClientPluginMessage;
 import com.github.retrooper.packetevents.wrapper.play.client.*;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerAcknowledgeBlockChanges;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerSetSlot;
@@ -149,7 +150,7 @@ public class CheckManagerListener extends PacketListenerAbstract {
         }
     }
 
-    public static void handleQueuedBreaks(GrimPlayer player, boolean hasLook, float pitch, float yaw, long now) {
+    public static void handleQueuedBreaks(GrimPlayer player, boolean hasLook, float pitch, float yaw) {
         BlockBreak blockBreak;
         while ((blockBreak = player.queuedBreaks.poll()) != null) {
             double lastX = player.x;
@@ -167,7 +168,7 @@ public class CheckManagerListener extends PacketListenerAbstract {
                 player.z = posFromVehicle.getZ();
             }
 
-            if ((now - player.lastBlockBreak < 15 || player.getClientVersion().isOlderThan(ClientVersion.V_1_9)) && hasLook) {
+            if (hasLook) {
                 player.yaw = yaw;
                 player.pitch = pitch;
             }
@@ -408,6 +409,22 @@ public class CheckManagerListener extends PacketListenerAbstract {
         }
     }
 
+    public static boolean isNonVanillaPluginMessage(PacketReceiveEvent event) {
+        if (event.getPacketType() == PacketType.Play.Client.PLUGIN_MESSAGE) {
+            WrapperPlayClientPluginMessage wrapper = new WrapperPlayClientPluginMessage(event);
+            return isNonVanillaPluginMessageChannel(wrapper.getChannelName());
+        } else if (event.getPacketType() == PacketType.Configuration.Client.PLUGIN_MESSAGE) {
+            WrapperConfigClientPluginMessage wrapper = new WrapperConfigClientPluginMessage(event);
+            return isNonVanillaPluginMessageChannel(wrapper.getChannelName());
+        } else {
+            return false;
+        }
+    }
+
+    public static boolean isNonVanillaPluginMessageChannel(String channel) {
+        return !channel.startsWith("minecraft:") && !channel.startsWith("MC|");
+    }
+
     @Override
     public void onPacketReceive(PacketReceiveEvent event) {
         GrimPlayer player = GrimAPI.INSTANCE.getPlayerDataManager().getPlayer(event.getUser());
@@ -415,9 +432,12 @@ public class CheckManagerListener extends PacketListenerAbstract {
 
         if (event.getConnectionState() != ConnectionState.PLAY) {
             if (event.getConnectionState() != ConnectionState.CONFIGURATION) return;
+            if (isNonVanillaPluginMessage(event)) return;
             player.checkManager.onPacketReceive(event);
             return;
         }
+
+        if (isNonVanillaPluginMessage(event)) return;
 
         if (event.getPacketType() == PacketType.Play.Client.VEHICLE_MOVE) {
             WrapperPlayClientVehicleMove move = new WrapperPlayClientVehicleMove(event);
@@ -626,6 +646,7 @@ public class CheckManagerListener extends PacketListenerAbstract {
                 if (!player.inVehicle()) {
                     player.dashableEntities.tick();
                     PlayerBaseTick.updatePlayerPose(player);
+                    Collisions.updateStuckSpeed(player);
                 }
             }
             player.packetStateData.didSendMovementBeforeTickEnd = false;
@@ -705,7 +726,7 @@ public class CheckManagerListener extends PacketListenerAbstract {
         }
 
         CheckManagerListener.handleQueuedPlaces(player, hasLook, pitch, yaw, now);
-        CheckManagerListener.handleQueuedBreaks(player, hasLook, pitch, yaw, now);
+        CheckManagerListener.handleQueuedBreaks(player, hasLook, pitch, yaw);
 
         if (hasPosition) {
             player.packetStateData.lastClaimedPosition = new Vector3d(x, y, z);
@@ -776,8 +797,6 @@ public class CheckManagerListener extends PacketListenerAbstract {
     }
 
     private static void handleDigging(GrimPlayer player, PacketReceiveEvent event) {
-        player.lastBlockBreak = System.currentTimeMillis();
-
         final WrapperPlayClientPlayerDigging packet = new WrapperPlayClientPlayerDigging(event);
         final DiggingAction action = packet.getAction();
 
